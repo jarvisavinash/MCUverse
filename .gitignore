@@ -1,0 +1,31 @@
+# Build
+bin/
+obj/
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.*
+appsettings.Development.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage/
+TestResults/
+
+# Generated
+wwwroot/lib/
