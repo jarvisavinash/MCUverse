@@ -39,7 +39,7 @@
       <div class="header-controls">
         <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 11.5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <input type="text" id="search-input" placeholder="Find a movie…" autocomplete="off" aria-label="Search movies">
+          <input type="text" id="search-input" placeholder="Title, year, director…" autocomplete="off" aria-label="Search movies, years, directors, sagas, and phases">
         </div>
 
         <div class="sort-toggle" role="tablist" aria-label="Timeline mode">
@@ -50,6 +50,33 @@
     </div>
 
     <div class="legend" id="legend" aria-label="Filter by universe"></div>
+    <div class="timeline-tools" aria-label="Timeline navigation and filters">
+      <div class="year-nav">
+        <button class="tool-btn" id="previous-decade" type="button" aria-label="Go back ten years">−10 years</button>
+        <label class="year-jump">
+          <span>Jump to</span>
+          <input id="year-input" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year">
+        </label>
+        <button class="tool-btn" id="jump-year" type="button">Go</button>
+        <button class="tool-btn" id="next-decade" type="button" aria-label="Go forward ten years">+10 years</button>
+      </div>
+      <div class="filter-actions">
+        <label class="route-filter">
+          <span>Trace</span>
+          <select id="route-filter" aria-label="Trace a character or event series">
+            <option value="">All movies</option>
+            <option value="spider-man">Spider-Man</option>
+            <option value="wolverine">Wolverine</option>
+            <option value="deadpool">Deadpool</option>
+            <option value="avengers">Avengers</option>
+          </select>
+        </label>
+        <button class="tool-btn" id="crossover-filter" type="button" aria-pressed="false">Crossovers only</button>
+        <button class="tool-btn" id="show-all-lines" type="button">Select all</button>
+        <button class="tool-btn" id="hide-all-lines" type="button">Clear all</button>
+        <output id="result-count" aria-live="polite"></output>
+      </div>
+    </div>
   </header>
 
   <main class="timeline-wrapper">
@@ -64,12 +91,8 @@
         <svg id="connectors" class="connectors-svg"></svg>
       </div>
     </div>
+    <div class="mobile-timeline" id="mobile-timeline" aria-label="Movies by year"></div>
 
-    <!-- <aside class="shelved-rail" id="shelved-rail">
-      <h2>In development</h2>
-      <p class="shelved-sub">Announced, but no confirmed release yet.</p>
-      <div id="shelved-list"></div>
-    </aside> -->
   </main>
 
   <div class="mode-note" id="mode-note" hidden>
@@ -79,17 +102,27 @@
 
 <!-- Floating Poster Preview -->
 <div class="poster-preview" id="poster-preview">
-  <img
-    id="poster-preview-img"
-    src=""
-    alt="Movie Poster"
-    loading="lazy"
-    draggable="false"
-  >
+  <div class="poster-preview-media">
+    <img id="poster-preview-img" src="" alt="Movie Poster" loading="lazy" draggable="false">
+    <div class="poster-preview-shine" aria-hidden="true"></div>
+  </div>
+  <div class="poster-preview-info">
+    <strong id="poster-preview-title"></strong>
+    <div class="poster-preview-meta">
+      <span id="poster-preview-year"></span>
+      <span id="poster-preview-runtime"></span>
+      <span id="poster-preview-rating"></span>
+    </div>
+    <div class="poster-preview-box-office">
+      <span>Worldwide</span>
+      <strong id="poster-preview-box-office"></strong>
+    </div>
+  </div>
 </div>
+<div class="station-tooltip" id="station-tooltip" role="tooltip"></div>
 
 <div class="overlay" id="overlay"></div>
-<aside class="detail-panel" id="detail-panel" aria-hidden="true">
+<aside class="detail-panel" id="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-heading" aria-hidden="true">
   <button class="detail-close" id="detail-close" aria-label="Close">&times;</button>
   <div id="detail-content"></div>
 </aside>
@@ -99,6 +132,7 @@
   <p>Data lives in <code>data/movies.json</code> — edit that one file to add movies, fix dates, or extend the timeline. Upcoming dates and shelved-project status may have changed since <span id="last-updated"></span>.</p>
 </footer>
 
+<script src="js/timeline-utils.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -2,13 +2,16 @@
   "meta": {
     "title": "Marvel Multiverse Timeline",
     "lastUpdated": "2026-07-22",
-    "note": "Community-compiled reference data. Upcoming release dates and shelved projects are subject to change — double-check before relying on them."
+    "note": "Community-compiled reference data. Upcoming release dates and shelved projects are subject to change — double-check before relying on them.",
+    "boxOfficeSource": "TMDB revenue with The Numbers fallback",
+    "boxOfficeLastUpdated": "2026-07-23"
   },
   "lines": [
     {
       "id": "mcu",
       "name": "MCU Mainline",
       "studio": "Marvel Studios / Disney",
+      "order": 4,
       "color": "#E0313B",
       "description": "The core shared continuity, from Iron Man (2008) to the present Multiverse Saga."
     },
@@ -16,6 +19,7 @@
       "id": "xmen",
       "name": "X-Men Line",
       "studio": "20th Century Fox",
+      "order": 3,
       "color": "#D9A63E",
       "description": "Fox's mutant saga (2000–2020), later folded into the MCU multiverse."
     },
@@ -23,6 +27,7 @@
       "id": "spiderSony",
       "name": "Spider-Man (Sony)",
       "studio": "Sony Pictures",
+      "order": 5,
       "color": "#2E86DE",
       "description": "Two standalone Spider-Man continuities that existed before Peter Parker joined the MCU."
     },
@@ -30,6 +35,7 @@
       "id": "spiderVerse",
       "name": "Spider-Verse (Animated)",
       "studio": "Sony Pictures Animation",
+      "order": 2,
       "color": "#FF3EA5",
       "description": "Miles Morales' Oscar-winning animated multiverse, running parallel to live action."
     },
@@ -37,6 +43,7 @@
       "id": "sonyVillains",
       "name": "Sony's Spider-Man Universe",
       "studio": "Sony Pictures",
+      "order": 6,
       "color": "#3FA34D",
       "description": "Venom and other Spider-adjacent characters, mostly kept outside the MCU."
     },
@@ -44,6 +51,7 @@
       "id": "classic",
       "name": "Classic Marvel (Pre-MCU)",
       "studio": "Various (New Line, Fox, Sony, Artisan)",
+      "order": 1,
       "color": "#A97142",
       "description": "Marvel adaptations that predate the shared-universe era entirely."
     }
@@ -68,7 +76,8 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Billionaire engineer Tony Stark builds a powered suit of armor after a near-fatal capture, kicking off the modern superhero era.",
-      "poster": "/78lPtwv72eTNqFW9COBYI0dWDJa.jpg"
+      "poster": "/78lPtwv72eTNqFW9COBYI0dWDJa.jpg",
+      "worldwideBoxOffice": 584877827
     },
     {
       "id": "the-incredible-hulk",
@@ -82,7 +91,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Bruce Banner evades the military while searching for a cure to the gamma radiation that turns him into a rampaging green giant.",
-      "poster": "/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg"
+      "poster": "/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg",
+      "worldwideBoxOffice": 264770996,
+      "tmdbId": 1724
     },
     {
       "id": "iron-man-2",
@@ -96,7 +107,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Tony Stark battles palladium poisoning, a vengeful rival engineer, and government pressure to hand over his armor technology.",
-      "poster": "/6WBeq4fCfn7AN0o21W9qNcRF2l9.jpg"
+      "poster": "/6WBeq4fCfn7AN0o21W9qNcRF2l9.jpg",
+      "worldwideBoxOffice": 623933331,
+      "tmdbId": 10138
     },
     {
       "id": "thor",
@@ -110,7 +123,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A brash Asgardian prince is banished to Earth without his powers and must learn humility before reclaiming his hammer.",
-      "poster": "/prSfAi1xGrhLQNxVSUFh61xQ4Qy.jpg"
+      "poster": "/prSfAi1xGrhLQNxVSUFh61xQ4Qy.jpg",
+      "worldwideBoxOffice": 449326618,
+      "tmdbId": 10195
     },
     {
       "id": "captain-america-the-first-avenger",
@@ -125,7 +140,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A frail volunteer becomes a super-soldier and leads the fight against a Nazi splinter group during World War II.",
-      "poster": "/vSNxAJTlD0r02V9sPYpOjqDZXUK.jpg"
+      "poster": "/vSNxAJTlD0r02V9sPYpOjqDZXUK.jpg",
+      "worldwideBoxOffice": 370569774,
+      "tmdbId": 1771
     },
     {
       "id": "the-avengers",
@@ -139,7 +156,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Earth's mightiest heroes assemble for the first time to stop Loki and an alien army from conquering the planet.",
-      "poster": "/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg"
+      "poster": "/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg",
+      "worldwideBoxOffice": 1518815515,
+      "tmdbId": 24428
     },
     {
       "id": "iron-man-3",
@@ -153,7 +172,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Tony Stark confronts a terrorist mastermind and his own anxiety after the Battle of New York, largely without his usual armor.",
-      "poster": "/qhPtAc1TKbMPqNvcdXSOn9Bn7hZ.jpg"
+      "poster": "/qhPtAc1TKbMPqNvcdXSOn9Bn7hZ.jpg",
+      "worldwideBoxOffice": 1215577205,
+      "tmdbId": 68721
     },
     {
       "id": "thor-the-dark-world",
@@ -167,7 +188,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Thor teams with Loki to stop the ancient Dark Elf Malekith from plunging the universe into darkness.",
-      "poster": "/wp6OxE4poJ4G7c0U2ZIXasTSMR7.jpg"
+      "poster": "/wp6OxE4poJ4G7c0U2ZIXasTSMR7.jpg",
+      "worldwideBoxOffice": 644783140,
+      "tmdbId": 76338
     },
     {
       "id": "captain-america-the-winter-soldier",
@@ -181,7 +204,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Steve Rogers uncovers a conspiracy inside S.H.I.E.L.D. while facing a brainwashed assassin from his past.",
-      "poster": "/tVFRpFw3xTedgPGqxW0AOI8Qhh0.jpg"
+      "poster": "/tVFRpFw3xTedgPGqxW0AOI8Qhh0.jpg",
+      "worldwideBoxOffice": 714766572,
+      "tmdbId": 100402
     },
     {
       "id": "guardians-of-the-galaxy",
@@ -195,7 +220,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A ragtag crew of misfits and outlaws bands together to stop a fanatic from destroying a planet with a powerful orb.",
-      "poster": "/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg"
+      "poster": "/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg",
+      "worldwideBoxOffice": 772776600,
+      "tmdbId": 118340
     },
     {
       "id": "avengers-age-of-ultron",
@@ -209,7 +236,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Tony Stark's peacekeeping AI turns hostile, forcing the Avengers to confront a synthetic threat of their own making.",
-      "poster": "/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg"
+      "poster": "/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg",
+      "worldwideBoxOffice": 1405403694,
+      "tmdbId": 99861
     },
     {
       "id": "ant-man",
@@ -223,7 +252,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A cat burglar dons a size-shifting suit to pull off a heist that could save the world.",
-      "poster": "/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg"
+      "poster": "/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg",
+      "worldwideBoxOffice": 519311965,
+      "tmdbId": 102899
     },
     {
       "id": "captain-america-civil-war",
@@ -237,7 +268,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The Avengers fracture into opposing factions over a government proposal to regulate superhuman activity.",
-      "poster": "/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg"
+      "poster": "/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg",
+      "worldwideBoxOffice": 1155046416,
+      "tmdbId": 271110
     },
     {
       "id": "doctor-strange",
@@ -251,7 +284,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A brilliant but arrogant surgeon learns the mystic arts after a car crash ends his career.",
-      "poster": "/xf8PbyQcR5ucXErmZNzdKR0s8ya.jpg"
+      "poster": "/xf8PbyQcR5ucXErmZNzdKR0s8ya.jpg",
+      "worldwideBoxOffice": 676343174,
+      "tmdbId": 284052
     },
     {
       "id": "guardians-of-the-galaxy-vol-2",
@@ -265,7 +300,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The Guardians uncover Star-Lord's mysterious parentage while battling a new threat to their newfound family.",
-      "poster": "/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg"
+      "poster": "/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg",
+      "worldwideBoxOffice": 863756051,
+      "tmdbId": 283995
     },
     {
       "id": "spider-man-homecoming",
@@ -282,7 +319,9 @@
         "spiderSony"
       ],
       "synopsis": "A teenage Peter Parker balances high school with his new life as Spider-Man under Tony Stark's mentorship — and Sony's Spider-Man officially joins the MCU.",
-      "poster": "/c24sv2weTHPsmDa7jEMN0m2P3RT.jpg"
+      "poster": "/c24sv2weTHPsmDa7jEMN0m2P3RT.jpg",
+      "worldwideBoxOffice": 880978185,
+      "tmdbId": 315635
     },
     {
       "id": "thor-ragnarok",
@@ -296,7 +335,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Thor is stripped of his hammer and thrown into gladiatorial combat as Asgard faces destruction from his estranged sister.",
-      "poster": "/rzRwTcFvttcN1ZpX2xv4j3tSdJu.jpg"
+      "poster": "/rzRwTcFvttcN1ZpX2xv4j3tSdJu.jpg",
+      "worldwideBoxOffice": 855301806,
+      "tmdbId": 284053
     },
     {
       "id": "black-panther",
@@ -310,7 +351,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "T'Challa returns home to Wakanda to claim the throne, only to face a challenger with a personal claim to it.",
-      "poster": "/uxzzxijgPIY7slzFvMotPv8wjKA.jpg"
+      "poster": "/uxzzxijgPIY7slzFvMotPv8wjKA.jpg",
+      "worldwideBoxOffice": 1349926083,
+      "tmdbId": 284054
     },
     {
       "id": "avengers-infinity-war",
@@ -324,7 +367,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Thanos hunts down the six Infinity Stones while the Avengers scramble to stop him across the galaxy.",
-      "poster": "/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg"
+      "poster": "/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
+      "worldwideBoxOffice": 2052415039,
+      "tmdbId": 299536
     },
     {
       "id": "ant-man-and-the-wasp",
@@ -338,7 +383,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Scott Lang teams with Hope van Dyne to rescue her mother from the quantum realm.",
-      "poster": "/cFQEO687n1K6umXbInzocxcnAQz.jpg"
+      "poster": "/cFQEO687n1K6umXbInzocxcnAQz.jpg",
+      "worldwideBoxOffice": 622674139,
+      "tmdbId": 363088
     },
     {
       "id": "captain-marvel",
@@ -353,7 +400,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A former Air Force pilot discovers her cosmic powers and true origins amid a war between two alien races.",
-      "poster": "/AtsgWhDnHTq68L0lLsUrCnM7TjG.jpg"
+      "poster": "/AtsgWhDnHTq68L0lLsUrCnM7TjG.jpg",
+      "worldwideBoxOffice": 1131416446,
+      "tmdbId": 299537
     },
     {
       "id": "avengers-endgame",
@@ -367,7 +416,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The surviving Avengers attempt a time heist to undo Thanos's snap and restore half of all life.",
-      "poster": "/ulzhLuWrPK07P1YkdWQLZnQh1JL.jpg"
+      "poster": "/ulzhLuWrPK07P1YkdWQLZnQh1JL.jpg",
+      "worldwideBoxOffice": 2799439100,
+      "tmdbId": 299534
     },
     {
       "id": "spider-man-far-from-home",
@@ -381,7 +432,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Peter Parker faces elemental monsters, and a mysterious hero named Mysterio, while on a school trip to Europe.",
-      "poster": "/4q2NNj4S5dG2RLF9CpXsej7yXl.jpg"
+      "poster": "/4q2NNj4S5dG2RLF9CpXsej7yXl.jpg",
+      "worldwideBoxOffice": 1132723226,
+      "tmdbId": 429617
     },
     {
       "id": "black-widow",
@@ -396,7 +449,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Natasha Romanoff reckons with her past in the Red Room while reuniting with her estranged spy family.",
-      "poster": "/qAZ0pzat24kLdO3o8ejmbLxyOac.jpg"
+      "poster": "/qAZ0pzat24kLdO3o8ejmbLxyOac.jpg",
+      "worldwideBoxOffice": 379751131,
+      "tmdbId": 497698
     },
     {
       "id": "shang-chi-and-the-legend-of-the-ten-rings",
@@ -410,7 +465,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A man trained since childhood as an assassin confronts his father, the leader of a powerful crime organization.",
-      "poster": "/9f2Q0U3IOsLgrI2HkvldwSABZy5.jpg"
+      "poster": "/9f2Q0U3IOsLgrI2HkvldwSABZy5.jpg",
+      "worldwideBoxOffice": 432243292,
+      "tmdbId": 566525
     },
     {
       "id": "eternals",
@@ -424,7 +481,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A group of ancient immortal aliens reunites to protect Earth from the monstrous Deviants after millennia in hiding.",
-      "poster": "/lFByFSLV5WDJEv3KabbdAF959F2.jpg"
+      "poster": "/lFByFSLV5WDJEv3KabbdAF959F2.jpg",
+      "worldwideBoxOffice": 402064899,
+      "tmdbId": 524434
     },
     {
       "id": "spider-man-no-way-home",
@@ -438,7 +497,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Peter Parker's identity reveal spirals into a multiversal crisis, pulling in villains from other Spider-Man realities.",
-      "poster": "/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg"
+      "poster": "/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
+      "worldwideBoxOffice": 1921206586,
+      "tmdbId": 634649
     },
     {
       "id": "doctor-strange-in-the-multiverse-of-madness",
@@ -452,7 +513,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Doctor Strange journeys across alternate universes with Wanda Maximoff on his trail as she seeks a way to reclaim her lost children.",
-      "poster": "/ddJcSKbcp4rKZTmuyWaMhuwcfMz.jpg"
+      "poster": "/ddJcSKbcp4rKZTmuyWaMhuwcfMz.jpg",
+      "worldwideBoxOffice": 955775804,
+      "tmdbId": 453395
     },
     {
       "id": "thor-love-and-thunder",
@@ -466,7 +529,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Thor teams with his ex, Jane Foster — now wielding Mjolnir herself — to stop a god-killer named Gorr.",
-      "poster": "/pIkRyD18kl4FhoCNQuWxWu5cBLM.jpg"
+      "poster": "/pIkRyD18kl4FhoCNQuWxWu5cBLM.jpg",
+      "worldwideBoxOffice": 760928081,
+      "tmdbId": 616037
     },
     {
       "id": "black-panther-wakanda-forever",
@@ -480,7 +545,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Wakanda must protect itself from a new underwater nation after the loss of its king.",
-      "poster": "/sv1xJUazXeYqALzczSZ3O6nkH75.jpg"
+      "poster": "/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
+      "worldwideBoxOffice": 859102154,
+      "tmdbId": 505642
     },
     {
       "id": "ant-man-and-the-wasp-quantumania",
@@ -494,7 +561,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The Lang and van Dyne family are pulled into the quantum realm and face the time-conquering warlord Kang.",
-      "poster": "/qnqGbB22YJ7dSs4o6M7exTpNxPz.jpg"
+      "poster": "/qnqGbB22YJ7dSs4o6M7exTpNxPz.jpg",
+      "worldwideBoxOffice": 476071180,
+      "tmdbId": 640146
     },
     {
       "id": "guardians-of-the-galaxy-vol-3",
@@ -508,7 +577,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The Guardians risk everything to save Rocket from his dark origins at the hands of a genetic engineer.",
-      "poster": "/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg"
+      "poster": "/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg",
+      "worldwideBoxOffice": 845550000,
+      "tmdbId": 447365
     },
     {
       "id": "the-marvels",
@@ -522,7 +593,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Carol Danvers, Kamala Khan, and Monica Rambeau find their powers entangled and must team up to stop a Kree revolutionary.",
-      "poster": "/9GBhzXMFjgcZ3FdR9w3bUMMTps5.jpg"
+      "poster": "/9GBhzXMFjgcZ3FdR9w3bUMMTps5.jpg",
+      "worldwideBoxOffice": 206136825,
+      "tmdbId": 609681
     },
     {
       "id": "deadpool-and-wolverine",
@@ -539,7 +612,9 @@
         "xmen"
       ],
       "synopsis": "A restless Wade Wilson recruits a reluctant Wolverine variant to save his universe, formally folding Fox's X-Men into the MCU multiverse.",
-      "poster": "/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg"
+      "poster": "/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
+      "worldwideBoxOffice": 1338073645,
+      "tmdbId": 533535
     },
     {
       "id": "captain-america-brave-new-world",
@@ -553,7 +628,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Sam Wilson's first outing as Captain America is complicated by a new U.S. president with a dangerous secret.",
-      "poster": "/pzIddUEMWhWzfvLI3TwxUG2wGoi.jpg"
+      "poster": "/pzIddUEMWhWzfvLI3TwxUG2wGoi.jpg",
+      "worldwideBoxOffice": 415101577,
+      "tmdbId": 822119
     },
     {
       "id": "thunderbolts",
@@ -567,7 +644,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A team of morally gray anti-heroes is thrown together on a mission and forced to become an uneasy new Avengers.",
-      "poster": "/hqcexYHbiTBfDIdDWxrxPtVndBX.jpg"
+      "poster": "/hqcexYHbiTBfDIdDWxrxPtVndBX.jpg",
+      "worldwideBoxOffice": 382436917,
+      "tmdbId": 986056
     },
     {
       "id": "the-fantastic-four-first-steps",
@@ -581,7 +660,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Marvel's First Family debuts in a retro-futuristic world, defending Earth from the herald of a cosmic devourer.",
-      "poster": "/nf5qaSEvyYSNeFH0YhSs5EsBLX9.jpg"
+      "poster": "/nf5qaSEvyYSNeFH0YhSs5EsBLX9.jpg",
+      "worldwideBoxOffice": 521858728,
+      "tmdbId": null
     },
     {
       "id": "spider-man-brand-new-day",
@@ -595,7 +676,8 @@
       "rating": "PG-13",
       "status": "upcoming",
       "synopsis": "Peter Parker rebuilds his life and reputation in the fallout of No Way Home's reality-altering ending.",
-      "poster": "/6Q21yptoOCUq4ErwVncesLPVplb.jpg"
+      "poster": "/6Q21yptoOCUq4ErwVncesLPVplb.jpg",
+      "worldwideBoxOffice": null
     },
     {
       "id": "avengers-doomsday",
@@ -609,7 +691,8 @@
       "rating": "PG-13",
       "status": "upcoming",
       "synopsis": "The Avengers face a new, world-altering threat tied to Victor von Doom, in the Russo brothers' return to the franchise.",
-      "poster": "/cWXtJhrlruF8CeYuaBGE8vdj3Q9.jpg"
+      "poster": "/cWXtJhrlruF8CeYuaBGE8vdj3Q9.jpg",
+      "worldwideBoxOffice": null
     },
     {
       "id": "avengers-secret-wars",
@@ -623,7 +706,8 @@
       "rating": "PG-13",
       "status": "upcoming",
       "synopsis": "The Multiverse Saga reaches its climax as realities collide in the MCU's next mega-crossover event.",
-      "poster": "/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg"
+      "poster": "/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg",
+      "worldwideBoxOffice": null
     },
     {
       "id": "blade-mcu",
@@ -637,7 +721,8 @@
       "rating": "TBA",
       "status": "shelved",
       "synopsis": "A planned reboot starring Mahershala Ali as the vampire hunter Blade. Development has stalled repeatedly with no confirmed release plan.",
-      "poster": ""
+      "poster": "",
+      "worldwideBoxOffice": null
     },
     {
       "id": "x-men",
@@ -649,7 +734,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Two mutants with opposing philosophies, Professor X and Magneto, clash over how humanity should respond to a rising mutant population.",
-      "poster": "/vF02RqXLgtmpJM5CRLSuvN3fVHi.jpg"
+      "poster": "/vF02RqXLgtmpJM5CRLSuvN3fVHi.jpg",
+      "worldwideBoxOffice": 296339527,
+      "tmdbId": 36657
     },
     {
       "id": "x2-x-men-united",
@@ -661,7 +748,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The X-Men and Magneto form an uneasy alliance to stop a military scientist bent on eradicating mutantkind.",
-      "poster": "/bst4alFUXCxISwdRUKSMhhkrX1M.jpg"
+      "poster": "/bst4alFUXCxISwdRUKSMhhkrX1M.jpg",
+      "worldwideBoxOffice": 406348630,
+      "tmdbId": null
     },
     {
       "id": "x-men-the-last-stand",
@@ -673,7 +762,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A so-called mutant \"cure\" divides the X-Men as Jean Grey's darker Phoenix persona resurfaces.",
-      "poster": "/a2xicU8DpKtRizOHjQLC1JyCSRS.jpg"
+      "poster": "/a2xicU8DpKtRizOHjQLC1JyCSRS.jpg",
+      "worldwideBoxOffice": 459359555,
+      "tmdbId": 36668
     },
     {
       "id": "x-men-origins-wolverine",
@@ -686,7 +777,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Logan's brutal past is revealed, from his earliest years to the experiment that fused adamantium to his skeleton.",
-      "poster": "/yj8LbTju1p7CUJg7US2unSBk33s.jpg"
+      "poster": "/yj8LbTju1p7CUJg7US2unSBk33s.jpg",
+      "worldwideBoxOffice": 373062864,
+      "tmdbId": 2080
     },
     {
       "id": "x-men-first-class",
@@ -699,7 +792,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A young Charles Xavier and Erik Lehnsherr recruit the first class of mutants during the Cuban Missile Crisis.",
-      "poster": "/hNEokmUke0dazoBhttFN0o3L7Xv.jpg"
+      "poster": "/hNEokmUke0dazoBhttFN0o3L7Xv.jpg",
+      "worldwideBoxOffice": 353624124,
+      "tmdbId": 49538
     },
     {
       "id": "the-wolverine",
@@ -711,7 +806,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Logan travels to Japan, where an old friend's dying wish leads him into a web of family betrayal and mortality.",
-      "poster": "/t2wVAcoRlKvEIVSbiYDb8d0QqqS.jpg"
+      "poster": "/t2wVAcoRlKvEIVSbiYDb8d0QqqS.jpg",
+      "worldwideBoxOffice": 415440673,
+      "tmdbId": 76170
     },
     {
       "id": "x-men-days-of-future-past",
@@ -724,7 +821,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Wolverine's consciousness is sent back to 1973 to prevent an assassination that leads to a dystopian future.",
-      "poster": "/tYfijzolzgoMOtegh1Y7j2Enorg.jpg"
+      "poster": "/tYfijzolzgoMOtegh1Y7j2Enorg.jpg",
+      "worldwideBoxOffice": 748045700,
+      "tmdbId": 127585
     },
     {
       "id": "deadpool-2016",
@@ -736,7 +835,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "A wisecracking mercenary gains regenerative powers and sets out for revenge against the man who disfigured him.",
-      "poster": "/3E53WEZJqP6aM84D8CckXx4pIHw.jpg"
+      "poster": "/3E53WEZJqP6aM84D8CckXx4pIHw.jpg",
+      "worldwideBoxOffice": 782837347,
+      "tmdbId": 293660
     },
     {
       "id": "x-men-apocalypse",
@@ -749,7 +850,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "The X-Men must stop history's first mutant, an ancient god-like being, from wiping out modern civilization.",
-      "poster": "/ikA8UhYdTGpqbatFa93nIf6noSr.jpg"
+      "poster": "/ikA8UhYdTGpqbatFa93nIf6noSr.jpg",
+      "worldwideBoxOffice": 543934787,
+      "tmdbId": 246655
     },
     {
       "id": "logan",
@@ -762,7 +865,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "An aging, ailing Wolverine cares for a dying Professor X while protecting a young mutant girl from a shadowy corporation.",
-      "poster": "/fnbjcRDYn6YviCcePDnGdyAkYsB.jpg"
+      "poster": "/fnbjcRDYn6YviCcePDnGdyAkYsB.jpg",
+      "worldwideBoxOffice": 619021436,
+      "tmdbId": 263115
     },
     {
       "id": "deadpool-2",
@@ -774,7 +879,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "Deadpool assembles a team of mutants to protect a troubled young boy from a time-traveling soldier.",
-      "poster": "/to0spRl1CMDvyUbOnbb4fTk3VAd.jpg"
+      "poster": "/to0spRl1CMDvyUbOnbb4fTk3VAd.jpg",
+      "worldwideBoxOffice": 785896632,
+      "tmdbId": 383498
     },
     {
       "id": "dark-phoenix",
@@ -787,7 +894,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Jean Grey's powers spiral out of control after a space rescue mission exposes her to a cosmic force.",
-      "poster": "/cCTJPelKGLhALq3r51A9uMonxKj.jpg"
+      "poster": "/cCTJPelKGLhALq3r51A9uMonxKj.jpg",
+      "worldwideBoxOffice": 252442974,
+      "tmdbId": 320288
     },
     {
       "id": "the-new-mutants",
@@ -799,7 +908,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Five young mutants are held in a secret facility where they must confront supernatural manifestations of their pasts.",
-      "poster": "/xiDGcXJTvu1lazFRYip6g1eLt9c.jpg"
+      "poster": "/xiDGcXJTvu1lazFRYip6g1eLt9c.jpg",
+      "worldwideBoxOffice": 49169594,
+      "tmdbId": 340102
     },
     {
       "id": "spider-man-2002",
@@ -811,7 +922,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "High schooler Peter Parker gains spider-powers and battles his mentor's alter ego, the Green Goblin.",
-      "poster": "/kjdJntyBeEvqm9w97QGBdxPptzj.jpg"
+      "poster": "/kjdJntyBeEvqm9w97QGBdxPptzj.jpg",
+      "worldwideBoxOffice": 821708551,
+      "tmdbId": 557
     },
     {
       "id": "spider-man-2",
@@ -823,7 +936,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Peter Parker struggles to balance his personal life with his responsibilities as Spider-Man while facing the fused scientist Doctor Octopus.",
-      "poster": "/aGuvNAaaZuWXYQQ6N2v7DeuP6mB.jpg"
+      "poster": "/aGuvNAaaZuWXYQQ6N2v7DeuP6mB.jpg",
+      "worldwideBoxOffice": 788976453,
+      "tmdbId": 558
     },
     {
       "id": "spider-man-3",
@@ -835,7 +950,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Peter Parker contends with a symbiotic alien substance, a new love rival, and the man who really killed his uncle.",
-      "poster": "/qFmwhVUoUSXjkKRmca5yGDEXBIj.jpg"
+      "poster": "/qFmwhVUoUSXjkKRmca5yGDEXBIj.jpg",
+      "worldwideBoxOffice": 894983373,
+      "tmdbId": 559
     },
     {
       "id": "the-amazing-spider-man",
@@ -847,7 +964,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A rebooted Peter Parker investigates his parents' disappearance while facing a reptilian scientist at Oscorp.",
-      "poster": "/jexoNYnPd6vVrmygwF6QZmWPFdu.jpg"
+      "poster": "/jexoNYnPd6vVrmygwF6QZmWPFdu.jpg",
+      "worldwideBoxOffice": 758725893,
+      "tmdbId": 1930
     },
     {
       "id": "the-amazing-spider-man-2",
@@ -859,7 +978,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Spider-Man faces the electrically-charged Electro while his relationship with Gwen Stacy heads toward tragedy.",
-      "poster": "/dGjoPttcbKR5VWg1jQuNFB247KL.jpg"
+      "poster": "/dGjoPttcbKR5VWg1jQuNFB247KL.jpg",
+      "worldwideBoxOffice": 716934779,
+      "tmdbId": 102382
     },
     {
       "id": "spider-man-into-the-spider-verse",
@@ -871,7 +992,9 @@
       "rating": "PG",
       "status": "released",
       "synopsis": "Teenager Miles Morales becomes his universe's Spider-Man and meets alternate-reality Spider-People pulled together by a dimension-hopping collider.",
-      "poster": "/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg"
+      "poster": "/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
+      "worldwideBoxOffice": 394884133,
+      "tmdbId": 324857
     },
     {
       "id": "spider-man-across-the-spider-verse",
@@ -883,7 +1006,9 @@
       "rating": "PG",
       "status": "released",
       "synopsis": "Miles Morales journeys across a vast multiverse of Spider-People, only to clash with them over the rules that define a Spider-Man's story.",
-      "poster": "/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg"
+      "poster": "/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+      "worldwideBoxOffice": 690897910,
+      "tmdbId": 569094
     },
     {
       "id": "spider-man-beyond-the-spider-verse",
@@ -895,7 +1020,8 @@
       "rating": "PG",
       "status": "upcoming",
       "synopsis": "The concluding chapter of Miles Morales's saga, picking up directly after the cliffhanger ending of Across the Spider-Verse.",
-      "poster": "/9PIhQqqI6Q4a5YjwMjxvzZcPJhf.jpg"
+      "poster": "/9PIhQqqI6Q4a5YjwMjxvzZcPJhf.jpg",
+      "worldwideBoxOffice": null
     },
     {
       "id": "venom",
@@ -907,7 +1033,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Investigative journalist Eddie Brock bonds with an alien symbiote that grants him violent powers and a voracious appetite.",
-      "poster": "/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg"
+      "poster": "/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg",
+      "worldwideBoxOffice": 856085151,
+      "tmdbId": 335983
     },
     {
       "id": "venom-let-there-be-carnage",
@@ -919,7 +1047,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Eddie Brock and Venom face off against serial killer Cletus Kasady, who bonds with a symbiote of his own.",
-      "poster": "/pzKsRuKLFmYrW5Q0q8E8G78Tcgo.jpg"
+      "poster": "/pzKsRuKLFmYrW5Q0q8E8G78Tcgo.jpg",
+      "worldwideBoxOffice": 506863592,
+      "tmdbId": 580489
     },
     {
       "id": "morbius",
@@ -931,7 +1061,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A biochemist suffering from a rare blood disease attempts a cure that instead turns him into a vampire-like creature.",
-      "poster": "/Av8Z2jZhEm1FLkFzMThzz9hndJF.jpg"
+      "poster": "/Av8Z2jZhEm1FLkFzMThzz9hndJF.jpg",
+      "worldwideBoxOffice": 167635712,
+      "tmdbId": 526896
     },
     {
       "id": "madame-web",
@@ -943,7 +1075,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A paramedic with newfound precognitive visions tries to protect three young women from a killer chasing their shared destiny.",
-      "poster": "/rULWuutDcN5NvtiZi4FRPzRYWSh.jpg"
+      "poster": "/rULWuutDcN5NvtiZi4FRPzRYWSh.jpg",
+      "worldwideBoxOffice": 100498764,
+      "tmdbId": 634492
     },
     {
       "id": "kraven-the-hunter",
@@ -955,7 +1089,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "Sergei Kravinoff transforms himself into humanity's greatest hunter, driven by a personal vendetta and a taste for dangerous prey.",
-      "poster": "/1GvBhRxY6MELDfxFrete6BNhBB5.jpg"
+      "poster": "/1GvBhRxY6MELDfxFrete6BNhBB5.jpg",
+      "worldwideBoxOffice": 62076533,
+      "tmdbId": 539972
     },
     {
       "id": "venom-the-last-dance",
@@ -967,7 +1103,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Eddie Brock and Venom go on the run as forces from both Earth and the symbiote homeworld close in.",
-      "poster": "/vGXptEdgZIhPg3cGlc7e8sNPC2e.jpg"
+      "poster": "/vGXptEdgZIhPg3cGlc7e8sNPC2e.jpg",
+      "worldwideBoxOffice": 478937618,
+      "tmdbId": 912649
     },
     {
       "id": "blade-1998",
@@ -979,7 +1117,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "A half-vampire hunter wages a one-man war against the vampire underworld to prevent an ancient blood god's rise.",
-      "poster": "/oWT70TvbsmQaqyphCZpsnQR7R32.jpg"
+      "poster": "/oWT70TvbsmQaqyphCZpsnQR7R32.jpg",
+      "worldwideBoxOffice": 131183530,
+      "tmdbId": 36647
     },
     {
       "id": "blade-ii",
@@ -991,7 +1131,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "Blade forges an uneasy truce with vampires to fight a new mutant strain of bloodsuckers that threatens them both.",
-      "poster": "/yDHwo3eWcMiy5LnnEnlGV9iLu9k.jpg"
+      "poster": "/yDHwo3eWcMiy5LnnEnlGV9iLu9k.jpg",
+      "worldwideBoxOffice": 155010032,
+      "tmdbId": 36586
     },
     {
       "id": "daredevil-2003",
@@ -1003,7 +1145,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Blind lawyer Matt Murdock uses his heightened senses to fight crime at night as the vigilante Daredevil.",
-      "poster": "/oCDBwSkntYamuw8VJIxMRCtDBmi.jpg"
+      "poster": "/oCDBwSkntYamuw8VJIxMRCtDBmi.jpg",
+      "worldwideBoxOffice": 179179718,
+      "tmdbId": 9480
     },
     {
       "id": "hulk-2003",
@@ -1015,7 +1159,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Genetic researcher Bruce Banner transforms into a giant, rage-fueled creature after a lab accident awakens his father's experiments.",
-      "poster": "/UllIft2jLSBaay3zQyMV4GNdfy.jpg"
+      "poster": "/UllIft2jLSBaay3zQyMV4GNdfy.jpg",
+      "worldwideBoxOffice": 245360480,
+      "tmdbId": 1927
     },
     {
       "id": "punisher-2004",
@@ -1027,7 +1173,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "Ex-special-forces agent Frank Castle becomes a vigilante after his family is murdered by a crime boss's son.",
-      "poster": "/7rmA1HwYp2GKM85BL0cVwCaosGr.jpg"
+      "poster": "/7rmA1HwYp2GKM85BL0cVwCaosGr.jpg",
+      "worldwideBoxOffice": 54700105,
+      "tmdbId": 7220
     },
     {
       "id": "blade-trinity",
@@ -1039,7 +1187,9 @@
       "rating": "R",
       "status": "released",
       "synopsis": "Blade is hunted by both humans and vampires while facing the original vampire, Dracula, revived in the modern day.",
-      "poster": "/6f7iXvPOnf83MaLB1JmPzUor1rr.jpg"
+      "poster": "/6f7iXvPOnf83MaLB1JmPzUor1rr.jpg",
+      "worldwideBoxOffice": 128905366,
+      "tmdbId": 36648
     },
     {
       "id": "elektra-2005",
@@ -1051,7 +1201,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Assassin Elektra Natchios is resurrected and hired to protect a father and daughter from a supernatural crime organization.",
-      "poster": "/gC6s6NKHneSrOKyQZnUMb443RKU.jpg"
+      "poster": "/gC6s6NKHneSrOKyQZnUMb443RKU.jpg",
+      "worldwideBoxOffice": 56681566,
+      "tmdbId": 9947
     },
     {
       "id": "fantastic-four-2005",
@@ -1063,7 +1215,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Four astronauts gain extraordinary powers after exposure to cosmic radiation and must stop a former colleague turned villain.",
-      "poster": "/4YMcYEFS8sFuW3soP1HVmgR3cSm.jpg"
+      "poster": "/4YMcYEFS8sFuW3soP1HVmgR3cSm.jpg",
+      "worldwideBoxOffice": 333535934,
+      "tmdbId": 9738
     },
     {
       "id": "ghost-rider-2007",
@@ -1075,7 +1229,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Stunt motorcyclist Johnny Blaze sells his soul and becomes a flame-skulled bounty hunter of evil souls.",
-      "poster": "/1KyJfmgCo2dUywUxpk6bGMZbyeZ.jpg"
+      "poster": "/1KyJfmgCo2dUywUxpk6bGMZbyeZ.jpg",
+      "worldwideBoxOffice": 228738393,
+      "tmdbId": 1250
     },
     {
       "id": "fantastic-four-rise-of-the-silver-surfer",
@@ -1087,7 +1243,9 @@
       "rating": "PG",
       "status": "released",
       "synopsis": "The Fantastic Four face a herald of a planet-devouring cosmic entity while Reed and Sue plan their wedding.",
-      "poster": "/9wRfzTcMyyzkQxVDqBHv8RwuZOv.jpg"
+      "poster": "/9wRfzTcMyyzkQxVDqBHv8RwuZOv.jpg",
+      "worldwideBoxOffice": 301913131,
+      "tmdbId": 1979
     },
     {
       "id": "ghost-rider-spirit-of-vengeance",
@@ -1099,7 +1257,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "Johnny Blaze is recruited by a secret sect to protect a boy who is being hunted for his powerful bloodline.",
-      "poster": "/8zmX5xq9mkHNBF00CBQQXDns4MN.jpg"
+      "poster": "/8zmX5xq9mkHNBF00CBQQXDns4MN.jpg",
+      "worldwideBoxOffice": 132563930,
+      "tmdbId": 71676
     },
     {
       "id": "fantastic-four-2015",
@@ -1111,7 +1271,9 @@
       "rating": "PG-13",
       "status": "released",
       "synopsis": "A young team of scientists gains powers after a teleportation experiment to a parallel dimension goes wrong.",
-      "poster": "/cDroz5qSlP8xZ6tOpeYoPkBvKyL.jpg"
+      "poster": "/cDroz5qSlP8xZ6tOpeYoPkBvKyL.jpg",
+      "worldwideBoxOffice": 167977596,
+      "tmdbId": 166424
     }
   ]
 }

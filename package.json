@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "description": "Interactive transit-map timeline of MCU, X-Men, and Spider-Man movies.",
   "scripts": {
+    "validate": "node tests/validate-data.js && node --check js/timeline-utils.js && node --check js/app.js && node --check scripts/fetch-posters.js",
+    "test": "node --test tests/*.test.js",
+    "fetch-box-office": "node scripts/fetch-box-office.js",
     "fetch-posters": "node scripts/fetch-posters.js",
     "fetch-posters:force": "node scripts/fetch-posters.js --force"
   },

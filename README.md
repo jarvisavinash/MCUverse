@@ -12,7 +12,10 @@ No build step, no framework, no backend. It's plain HTML/CSS/JS and one JSON fil
 - **Filters** — toggle any line on/off via the legend chips.
 - **Search** — filters and auto-scrolls to matching titles.
 - **Detail panel** — click any station for director, runtime, rating, synopsis, and (for crossover films) which line merges in.
-- **In development rail** — a side panel for announced-but-undated projects (currently: the shelved solo *Blade* reboot).
+- **Quick routes and advanced search** — trace major characters or events and search by title, year, director, saga, phase, universe, or studio.
+- **Shareable views** — chronology, line filters, crossover mode, routes, and search are stored in the URL.
+- **Mobile timeline** — phones receive a vertical, touch-friendly transit view with sticky year markers.
+- **Accessible details** — keyboard-friendly routes, focus-managed movie details, and previous/next navigation.
 
 ## File structure
 
@@ -21,7 +24,9 @@ MCUverse/
 ├── index.html          # page structure
 ├── css/style.css        # all styling (dark "transit map" theme)
 ├── js/app.js             # rendering + interaction logic
+├── js/timeline-utils.js  # reusable chronology and route helpers
 ├── data/movies.json     # ⭐ all movie data lives here — this is the file to edit
+├── tests/               # data validation and timeline behavior tests
 └── README.md
 ```
 
@@ -82,13 +87,16 @@ Field notes:
 | Field | Notes |
 |---|---|
 | `line` | Must match one of the `id`s in the top-level `lines` array (`mcu`, `xmen`, `spiderSony`, `spiderVerse`, `sonyVillains`, `classic`). |
-| `releaseDate` | `YYYY-MM-DD`. Set to `null` for shelved/undated projects — they'll show up in the "In development" rail instead of the timeline. |
+| `releaseDate` | `YYYY-MM-DD`. Set to `null` for shelved/undated projects; undated entries stay out of the timeline. |
 | `status` | `"released"`, `"upcoming"`, or `"shelved"`. Upcoming films render as hollow/dashed stations. |
 | `inUniverseYear` | Optional. Only set this for films whose story is set well before/after their release (period pieces, flashbacks). It drives the "Story chronology" view. |
 | `joinsFrom` | Optional array of line `id`s. Add this to a movie to draw a merge connector from that line's last entry into this one (this is how Homecoming and Deadpool & Wolverine work — copy that pattern for future crossovers). |
 | `phase` / `saga` | Optional, mostly used for MCU entries. |
+| `worldwideBoxOffice` | Worldwide theatrical gross in raw USD (for example `584877827`). Use `null` only for upcoming or undated projects. |
 
 Want a new line entirely (say, a future Marvel Netflix-era Daredevil/Defenders continuity)? Add an entry to the `lines` array with an `id`, `name`, `studio`, and `color`, then add movies with that `line` value — the renderer picks it up automatically, no code changes needed.
+
+Run `npm test` for behavior checks and `npm run validate` to verify movie data and JavaScript syntax.
 
 ## A note on accuracy
 
