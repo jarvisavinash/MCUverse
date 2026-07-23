@@ -14,6 +14,12 @@ const RIGHT_PAD = 90;
 const NODE_R = 6.5;
 const MILESTONE_R = 10;
 
+// ============================================================
+// TMDB Configuration
+// ============================================================
+
+const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+
 const state = {
   data: null,
   sortMode: "release", // "release" | "story"
@@ -38,17 +44,12 @@ async function init() {
   els.detailPanel = document.getElementById("detail-panel");
   els.detailContent = document.getElementById("detail-content");
   els.detailClose = document.getElementById("detail-close");
+  els.posterPreview = document.getElementById("poster-preview");
+  els.posterPreviewImg = document.getElementById("poster-preview-img");
   els.lastUpdated = document.getElementById("last-updated");
 
-  try {
-    const res = await fetch("data/movies.json");
-    state.data = await res.json();
-  } catch (err) {
-    els.canvas.innerHTML =
-      '<p style="padding:40px;color:#9b9cae;font-family:sans-serif;">Couldn\'t load data/movies.json. If you opened this file directly from disk, browsers block that — run a tiny local server instead, e.g. <code>python3 -m http.server</code>, then open the page it prints.</p>';
-    console.error(err);
-    return;
-  }
+  const response = await fetch("data/movies.json");
+  state.data = await response.json();
 
   els.lastUpdated.textContent = state.data.meta.lastUpdated;
   buildLegend();
@@ -282,7 +283,21 @@ function render() {
       node.dataset.id = m.id;
       node.dataset.title = m.title;
       node.setAttribute("aria-label", `${m.title}, ${m.releaseDate ? m.releaseDate.slice(0, 4) : "TBA"}`);
-      node.addEventListener("click", () => openDetail(m.id));
+      node.addEventListener("mouseenter", () => {
+        showPoster(m, x, y);
+      });
+
+      node.addEventListener("mouseleave", () => {
+          hidePoster();
+      });
+
+      node.addEventListener("mouseleave", () => {
+          hidePoster();
+      });
+
+      node.addEventListener("click", () => {
+          openDetail(m.id);
+      });
       els.canvas.appendChild(node);
 
       if (milestone) {
@@ -361,10 +376,37 @@ function render() {
   }
 }
 
+// ============================================================
+// Poster Preview
+// ============================================================
+
+function showPoster(movie, x, y) {
+
+    if (!movie || !movie.poster) {
+        hidePoster();
+        return;
+    }
+
+    els.posterPreviewImg.src = TMDB_IMAGE_BASE + movie.poster;
+
+    els.posterPreviewImg.alt = `${movie.title} Poster`;
+
+    els.posterPreview.style.left = `${x}px`;
+    els.posterPreview.style.top = `${y - 100}px`;
+
+    els.posterPreview.classList.add("show");
+
+}
+
+function hidePoster() {
+
+    els.posterPreview.classList.remove("show");
+
+}
+
 // ------------------------------------------------------------
 // Detail panel
 // ------------------------------------------------------------
-
 function openDetail(id) {
   const m = movieById(id);
   if (!m) return;
