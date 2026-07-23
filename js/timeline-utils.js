@@ -14,7 +14,9 @@
 
   function movieYearValue(movie, mode) {
     if (mode === "story" && typeof movie.inUniverseYear === "number") {
-      return movie.inUniverseYear + 0.5;
+      return Number.isInteger(movie.inUniverseYear)
+        ? movie.inUniverseYear + 0.5
+        : movie.inUniverseYear;
     }
     return yearFraction(movie.releaseDate);
   }

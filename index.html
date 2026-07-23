@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marvel Multiverse Timeline</title>
-<meta name="description" content="An interactive transit-map style timeline of every MCU, X-Men, and Spider-Man movie — and where their universes collide.">
+<title>Marvel Movies &amp; Series Timeline</title>
+<meta name="description" content="An interactive transit-map timeline of Marvel movies, television series, and Disney+ shows — and where their universes collide.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,34 +32,28 @@
         <span class="brand-mark" aria-hidden="true">✦</span>
         <div class="brand-text">
           <h1>Marvel Multiverse Timeline</h1>
-          <p class="tagline">Every MCU, X-Men &amp; Spider-Man movie — plotted like a transit map, merging where the universes actually collide.</p>
+          <p class="tagline">Marvel movies, television series and Disney+ shows — plotted like a transit map across the multiverse.</p>
         </div>
       </div>
 
       <div class="header-controls">
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <a class="primary-nav-link primary-nav-link--yggdrasil" href="yggdrasil/">Yggdrasil</a>
+        </nav>
         <div class="search-box">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 11.5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           <input type="text" id="search-input" placeholder="Title, year, director…" autocomplete="off" aria-label="Search movies, years, directors, sagas, and phases">
         </div>
 
         <div class="sort-toggle" role="tablist" aria-label="Timeline mode">
-          <button class="sort-btn is-active" data-sort="release" role="tab" aria-selected="true">Release order</button>
-          <button class="sort-btn" data-sort="story" role="tab" aria-selected="false">Story chronology</button>
+          <button class="sort-btn is-active" data-sort="story" role="tab" aria-selected="true">Story chronology</button>
+          <button class="sort-btn" data-sort="release" role="tab" aria-selected="false">Release order</button>
         </div>
       </div>
     </div>
 
     <div class="legend" id="legend" aria-label="Filter by universe"></div>
     <div class="timeline-tools" aria-label="Timeline navigation and filters">
-      <div class="year-nav">
-        <button class="tool-btn" id="previous-decade" type="button" aria-label="Go back ten years">−10 years</button>
-        <label class="year-jump">
-          <span>Jump to</span>
-          <input id="year-input" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year">
-        </label>
-        <button class="tool-btn" id="jump-year" type="button">Go</button>
-        <button class="tool-btn" id="next-decade" type="button" aria-label="Go forward ten years">+10 years</button>
-      </div>
       <div class="filter-actions">
         <label class="route-filter">
           <span>Trace</span>
@@ -82,20 +76,28 @@
   <main class="timeline-wrapper">
     <div class="scroll-hint" id="scroll-hint">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      scroll for the full timeline
+      scroll to explore · pinch to zoom
     </div>
 
     <div class="scroll-area" id="scroll-area">
-      <div class="ruler" id="ruler"></div>
-      <div class="canvas" id="canvas">
-        <svg id="connectors" class="connectors-svg"></svg>
+      <div class="timeline-stage" id="timeline-stage">
+        <div class="timeline-content" id="timeline-content">
+          <div class="canvas" id="canvas">
+            <svg id="connectors" class="connectors-svg"></svg>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="mobile-timeline" id="mobile-timeline" aria-label="Movies by year"></div>
+    <div class="zoom-controls" aria-label="Timeline zoom controls">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-reset" aria-label="Reset timeline zoom">100%</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit" aria-label="Fit the complete timeline on screen">Fit</button>
+    </div>
 
   </main>
 
-  <div class="mode-note" id="mode-note" hidden>
+  <div class="mode-note" id="mode-note">
     <strong>Story chronology</strong> reorders films by when their plot is set, not when they released — that's why Captain America: The First Avenger (1942) and X-Men: First Class (1962) jump to the far left. Films without a known in-story date fall back to their release year.
   </div>
 </div>
@@ -114,7 +116,7 @@
       <span id="poster-preview-rating"></span>
     </div>
     <div class="poster-preview-box-office">
-      <span>Worldwide</span>
+      <span id="poster-preview-metric-label">Worldwide</span>
       <strong id="poster-preview-box-office"></strong>
     </div>
   </div>
@@ -129,7 +131,7 @@
 
 <footer class="app-footer">
   <p>Fan-made reference project · Marvel, the MCU, X-Men and Spider-Man are trademarks of Marvel Studios, Disney, 20th Century Studios and Sony Pictures. Not affiliated with or endorsed by any of them.</p>
-  <p>Data lives in <code>data/movies.json</code> — edit that one file to add movies, fix dates, or extend the timeline. Upcoming dates and shelved-project status may have changed since <span id="last-updated"></span>.</p>
+  <p>Data lives in <code>data/movies.json</code> — edit that one file to add movies or series, fix dates, or extend the timeline. Upcoming dates and project status may have changed since <span id="last-updated"></span>.</p>
 </footer>
 
 <script src="js/timeline-utils.js"></script>

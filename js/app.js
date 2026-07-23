@@ -5,13 +5,14 @@
 // actually cross over (Homecoming, Deadpool & Wolverine, ...).
 // ============================================================
 
-const LANE_HEIGHT = 196;
+const LANE_HEIGHT = 160;
 const TOP_PAD = 46;
 const BOTTOM_PAD = 40;
 const LEFT_PAD = 70;
 const RIGHT_PAD = 90;
 const NODE_R = 7.25;
 const MILESTONE_R = 11;
+const NODE_GAP = 104;
 const { yearFraction, movieYearValue, routeMatches, formatMoney } = window.MCUUtils;
 
 // ============================================================
@@ -25,24 +26,31 @@ const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 
 const state = {
   data: null,
-  sortMode: "release", // "release" | "story"
+  sortMode: "story", // "story" | "release"
+  zoom: 1,
   hiddenLines: new Set(),
   query: "",
   crossoverOnly: false,
   route: "",
+  mobileFitApplied: false,
 };
 
 const els = {};
+let renderGeneration = 0;
+let gestureStartZoom = 1;
+const touchPoints = new Map();
+let touchGesture = null;
 
 document.addEventListener("DOMContentLoaded", init);
 
 async function init() {
   els.scrollArea = document.getElementById("scroll-area");
-  els.ruler = document.getElementById("ruler");
+  els.timelineWrapper = document.querySelector(".timeline-wrapper");
+  els.timelineStage = document.getElementById("timeline-stage");
+  els.timelineContent = document.getElementById("timeline-content");
   els.canvas = document.getElementById("canvas");
   els.svg = document.getElementById("connectors");
   els.legend = document.getElementById("legend");
-  els.mobileTimeline = document.getElementById("mobile-timeline");
   els.searchInput = document.getElementById("search-input");
   els.modeNote = document.getElementById("mode-note");
   els.overlay = document.getElementById("overlay");
@@ -56,12 +64,16 @@ async function init() {
   els.posterPreviewRuntime = document.getElementById("poster-preview-runtime");
   els.posterPreviewRating = document.getElementById("poster-preview-rating");
   els.posterPreviewBoxOffice = document.getElementById("poster-preview-box-office");
+  els.posterPreviewMetricLabel = document.getElementById("poster-preview-metric-label");
   els.stationTooltip = document.getElementById("station-tooltip");
   els.lastUpdated = document.getElementById("last-updated");
   els.resultCount = document.getElementById("result-count");
-  els.yearInput = document.getElementById("year-input");
   els.crossoverFilter = document.getElementById("crossover-filter");
   els.routeFilter = document.getElementById("route-filter");
+  els.zoomIn = document.getElementById("zoom-in");
+  els.zoomOut = document.getElementById("zoom-out");
+  els.zoomReset = document.getElementById("zoom-reset");
+  els.zoomFit = document.getElementById("zoom-fit");
 
   try {
     const response = await fetch("data/movies.json");
@@ -72,7 +84,8 @@ async function init() {
     els.lastUpdated.textContent = state.data.meta.lastUpdated;
     buildLegend();
     bindEvents();
-    render();
+    // Let the browser paint the app shell before building the timeline.
+    requestAnimationFrame(render);
   } catch (error) {
     console.error("Unable to initialize MCUverse:", error);
     els.canvas.innerHTML = `
@@ -104,6 +117,20 @@ function isCrossover(movie) {
   );
 }
 
+function connectedTimelineLines() {
+  const connected = new Set(["mcu"]);
+  state.data.movies.forEach((entry) => {
+    (entry.joinsFrom || []).forEach((lineId) => connected.add(lineId));
+  });
+  [...(state.data.crossoverTeases || []), ...(state.data.timelineConnections || [])].forEach((connection) => {
+    const from = movieById(connection.from);
+    const to = movieById(connection.to);
+    if (from) connected.add(from.line);
+    if (to) connected.add(to.line);
+  });
+  return connected;
+}
+
 function matchesQuery(movie) {
   if (!state.query) return true;
   const line = lineById(movie.line);
@@ -114,6 +141,8 @@ function matchesQuery(movie) {
     movie.saga,
     movie.phase,
     movie.status,
+    movie.type,
+    movie.creator,
     line?.name,
     line?.studio,
   ].filter(Boolean).join(" ").toLowerCase().includes(state.query);
@@ -199,17 +228,21 @@ function bindEvents() {
   });
 
   let resizeDebounce;
+  let wasMobile = window.innerWidth < 640;
   window.addEventListener("resize", () => {
     clearTimeout(resizeDebounce);
-    resizeDebounce = setTimeout(render, 200);
+    resizeDebounce = setTimeout(() => {
+      const isMobile = window.innerWidth < 640;
+      if (isMobile !== wasMobile) state.mobileFitApplied = false;
+      wasMobile = isMobile;
+      render();
+    }, 200);
+  });
+  window.addEventListener("orientationchange", () => {
+    state.mobileFitApplied = false;
+    window.setTimeout(render, 180);
   });
 
-  document.getElementById("previous-decade").addEventListener("click", () => scrollByYears(-10));
-  document.getElementById("next-decade").addEventListener("click", () => scrollByYears(10));
-  document.getElementById("jump-year").addEventListener("click", jumpToInputYear);
-  els.yearInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") jumpToInputYear();
-  });
   els.crossoverFilter.addEventListener("click", () => {
     state.crossoverOnly = !state.crossoverOnly;
     els.crossoverFilter.setAttribute("aria-pressed", String(state.crossoverOnly));
@@ -224,6 +257,125 @@ function bindEvents() {
     syncUrl();
     render();
   });
+
+  els.zoomIn.addEventListener("click", () => setZoom(state.zoom < .2 ? state.zoom * 1.5 : state.zoom + .1));
+  els.zoomOut.addEventListener("click", () => setZoom(state.zoom <= .2 ? state.zoom / 1.5 : state.zoom - .1));
+  els.zoomReset.addEventListener("click", () => setZoom(1));
+  els.zoomFit.addEventListener("click", fitTimeline);
+  els.scrollArea.addEventListener("wheel", handleZoomWheel, { passive: false });
+  els.scrollArea.addEventListener("gesturestart", (event) => {
+    event.preventDefault();
+    gestureStartZoom = state.zoom;
+  }, { passive: false });
+  els.scrollArea.addEventListener("gesturechange", (event) => {
+    event.preventDefault();
+    setZoom(gestureStartZoom * event.scale, event.clientX, event.clientY);
+  }, { passive: false });
+  els.scrollArea.addEventListener("pointerdown", handleTouchStart);
+  els.scrollArea.addEventListener("pointermove", handleTouchMove, { passive: false });
+  els.scrollArea.addEventListener("pointerup", handleTouchEnd);
+  els.scrollArea.addEventListener("pointercancel", handleTouchEnd);
+}
+
+function clampZoom(value) {
+  return Math.max(.02, Math.min(1.6, value));
+}
+
+function updateTimelineScale() {
+  const width = Number(els.timelineContent.dataset.width) || 0;
+  const height = Number(els.timelineContent.dataset.height) || 0;
+  els.timelineContent.style.transform = `scale(${state.zoom})`;
+  els.timelineStage.style.width = `${width * state.zoom}px`;
+  els.timelineStage.style.height = `${height * state.zoom}px`;
+  els.zoomReset.textContent = `${Math.round(state.zoom * 100)}%`;
+  els.zoomIn.disabled = state.zoom >= 1.6;
+  els.zoomOut.disabled = state.zoom <= .02;
+}
+
+function setZoom(value, clientX = null, clientY = null) {
+  const nextZoom = clampZoom(Math.round(value * 100) / 100);
+  if (nextZoom === state.zoom) return;
+
+  const rect = els.scrollArea.getBoundingClientRect();
+  const anchorX = clientX === null ? rect.width / 2 : clientX - rect.left;
+  const anchorY = clientY === null ? rect.height / 2 : clientY - rect.top;
+  const contentX = (els.scrollArea.scrollLeft + anchorX) / state.zoom;
+  const contentY = (els.scrollArea.scrollTop + anchorY) / state.zoom;
+  state.zoom = nextZoom;
+  updateTimelineScale();
+  els.scrollArea.scrollLeft = Math.max(0, contentX * state.zoom - anchorX);
+  els.scrollArea.scrollTop = Math.max(0, contentY * state.zoom - anchorY);
+}
+
+function handleZoomWheel(event) {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  const sensitivity = event.deltaMode === 0 ? .004 : .04;
+  setZoom(state.zoom * Math.exp(-event.deltaY * sensitivity), event.clientX, event.clientY);
+}
+
+function touchDistance() {
+  const [a, b] = [...touchPoints.values()];
+  return a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
+}
+
+function touchCenter() {
+  const points = [...touchPoints.values()];
+  if (points.length < 2) return points[0] || { x: 0, y: 0 };
+  return { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 };
+}
+
+function resetTouchGesture() {
+  const center = touchCenter();
+  touchGesture = {
+    x: center.x,
+    y: center.y,
+    scrollLeft: els.scrollArea.scrollLeft,
+    scrollTop: els.scrollArea.scrollTop,
+    distance: touchDistance(),
+    zoom: state.zoom
+  };
+}
+
+function handleTouchStart(event) {
+  if (event.pointerType !== "touch") return;
+  touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  resetTouchGesture();
+}
+
+function handleTouchMove(event) {
+  if (event.pointerType !== "touch" || !touchPoints.has(event.pointerId)) return;
+  touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (!touchGesture) resetTouchGesture();
+  event.preventDefault();
+
+  if (touchPoints.size >= 2) {
+    const center = touchCenter();
+    const ratio = touchGesture.distance ? touchDistance() / touchGesture.distance : 1;
+    setZoom(touchGesture.zoom * ratio, center.x, center.y);
+    return;
+  }
+
+  const point = touchCenter();
+  els.scrollArea.scrollLeft = touchGesture.scrollLeft - (point.x - touchGesture.x);
+  els.scrollArea.scrollTop = touchGesture.scrollTop - (point.y - touchGesture.y);
+}
+
+function handleTouchEnd(event) {
+  if (event.pointerType !== "touch") return;
+  touchPoints.delete(event.pointerId);
+  if (touchPoints.size) resetTouchGesture();
+  else touchGesture = null;
+}
+
+function fitTimeline() {
+  const width = Number(els.timelineContent.dataset.width) || 1;
+  const height = Number(els.timelineContent.dataset.height) || 1;
+  const availableWidth = Math.max(1, els.scrollArea.clientWidth - 32);
+  const scrollRect = els.scrollArea.getBoundingClientRect();
+  const availableHeight = Math.max(220, window.innerHeight - scrollRect.top - 28);
+  setZoom(Math.min(1, availableWidth / width, availableHeight / height));
+  els.scrollArea.scrollTo({ left: 0, behavior: "smooth" });
 }
 
 function setAllLines(visible) {
@@ -239,7 +391,7 @@ function setAllLines(visible) {
 
 function hydrateStateFromUrl() {
   const params = new URLSearchParams(location.search);
-  if (params.get("mode") === "story") state.sortMode = "story";
+  if (params.get("mode") === "release") state.sortMode = "release";
   state.query = (params.get("query") || "").toLowerCase();
   state.crossoverOnly = params.get("crossovers") === "1";
   state.route = params.get("route") || "";
@@ -262,7 +414,7 @@ function hydrateStateFromUrl() {
 
 function syncUrl() {
   const params = new URLSearchParams();
-  if (state.sortMode !== "release") params.set("mode", state.sortMode);
+  if (state.sortMode !== "story") params.set("mode", state.sortMode);
   if (state.query) params.set("query", state.query);
   if (state.crossoverOnly) params.set("crossovers", "1");
   if (state.route) params.set("route", state.route);
@@ -272,38 +424,20 @@ function syncUrl() {
   history.replaceState(null, "", next);
 }
 
-function jumpToInputYear() {
-  const year = Number(els.yearInput.value);
-  if (Number.isFinite(year)) scrollToYear(year);
-}
-
-function scrollToYear(year) {
-  const marker = els.ruler.querySelector(`[data-year="${year}"]`);
-  if (marker) {
-    els.scrollArea.scrollTo({ left: Math.max(0, marker.offsetLeft - els.scrollArea.clientWidth / 2), behavior: "smooth" });
-    return;
-  }
-  const min = Number(els.canvas.dataset.minYear);
-  const pxPerYear = Number(els.canvas.dataset.pxPerYear);
-  if (Number.isFinite(min) && Number.isFinite(pxPerYear)) {
-    const left = LEFT_PAD + (year - min) * pxPerYear - els.scrollArea.clientWidth / 2;
-    els.scrollArea.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-  }
-}
-
-function scrollByYears(years) {
-  const pxPerYear = Number(els.canvas.dataset.pxPerYear) || 100;
-  els.scrollArea.scrollBy({ left: years * pxPerYear, behavior: "smooth" });
-}
-
 // ------------------------------------------------------------
 // Render
 // ------------------------------------------------------------
 
-function render() {
+function nextPaint() {
+  return new Promise((resolve) => requestAnimationFrame(resolve));
+}
+
+async function render() {
+  const generation = ++renderGeneration;
   const mode = state.sortMode;
   const mobile = window.innerWidth < 640;
   const order = laneOrder();
+  els.timelineWrapper?.setAttribute("aria-busy", "true");
 
   const timelineMovies = state.data.movies.filter(
     (m) => movieYearValue(m, mode) !== null &&
@@ -312,23 +446,25 @@ function render() {
   );
 
   if (!timelineMovies.length) {
-    els.resultCount.textContent = "0 movies";
-    els.canvas.innerHTML = '<div class="app-state"><strong>No movies match these filters.</strong><span>Select a universe or clear the crossover filter.</span></div>';
-    els.mobileTimeline.innerHTML = "";
+    els.resultCount.textContent = "0 titles";
+    els.canvas.innerHTML = '<div class="app-state"><strong>No titles match these filters.</strong><span>Select a universe or clear the crossover filter.</span></div>';
+    els.timelineWrapper?.setAttribute("aria-busy", "false");
     return;
   }
+
+  const visibleCount = timelineMovies.filter((movie) => !state.hiddenLines.has(movie.line)).length;
+  els.resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? "title" : "titles"}`;
 
   const values = timelineMovies.map((m) => movieYearValue(m, mode));
   const minYear = Math.floor(Math.min(...values));
   const maxYear = Math.ceil(Math.max(...values));
   const range = Math.max(1, maxYear - minYear);
 
-  let pxPerYear = range <= 32 ? (mobile ? 80 : 130) : Math.max(mobile ? 26 : 42, 4200 / range);
+  // Story chronology spans many decades, but most MCU releases occupy a much
+  // shorter period. A wider scale keeps those dense modern labels readable.
+  const pxPerYear = range <= 32 ? 150 : Math.max(54, 6800 / range);
 
   const xFor = (val) => LEFT_PAD + (val - minYear) * pxPerYear;
-  const totalWidth = xFor(maxYear) + RIGHT_PAD;
-  const totalHeight = TOP_PAD + order.length * LANE_HEIGHT + BOTTOM_PAD;
-
   // group + sort movies per lane
   const byLane = {};
   order.forEach((id) => (byLane[id] = []));
@@ -338,36 +474,47 @@ function render() {
   });
   Object.values(byLane).forEach((arr) => arr.sort((a, b) => movieYearValue(a, mode) - movieYearValue(b, mode)));
 
-  const laneY = (laneId) => TOP_PAD + order.indexOf(laneId) * LANE_HEIGHT + LANE_HEIGHT / 2;
+  const nodeX = {};
+  let furthestNodeX = 0;
+  const connectedLines = connectedTimelineLines();
+  const mainlineStartX = byLane.mcu.length
+    ? xFor(movieYearValue(byLane.mcu[0], mode))
+    : LEFT_PAD;
+  const xMenStartX = byLane.xmen.length
+    ? xFor(movieYearValue(byLane.xmen[0], mode))
+    : mainlineStartX;
+  // Connected routes retain their chronological entry point. Independent
+  // realities share the MCU's starting axis so the map has a clean left edge.
+  Object.entries(byLane).forEach(([lineId, entries]) => {
+    if (!entries.length) return;
+    const alignsWithXMen = lineId === "spiderSony" || lineId === "sonyVillains";
+    const laneStartX = alignsWithXMen
+      ? xMenStartX
+      : connectedLines.has(lineId)
+        ? xFor(movieYearValue(entries[0], mode))
+        : mainlineStartX;
+    entries.forEach((entry, index) => {
+      const spacedX = laneStartX + index * NODE_GAP;
+      nodeX[entry.id] = spacedX;
+      furthestNodeX = Math.max(furthestNodeX, spacedX);
+    });
+  });
 
-  // -------- ruler --------
-  els.ruler.innerHTML = "";
-  els.ruler.style.width = totalWidth + "px";
-  const yearStep = range <= 15 ? 1 : range <= 40 ? 5 : 10;
-  const firstTick = Math.floor(minYear / yearStep) * yearStep;
-  for (let y = firstTick; y <= maxYear + yearStep; y += yearStep) {
-    const x = xFor(y);
-    if (x < 0 || x > totalWidth) continue;
-    const tick = document.createElement("div");
-    tick.className = "year-tick";
-    tick.dataset.year = y;
-    tick.style.left = x + "px";
-    els.ruler.appendChild(tick);
-    const label = document.createElement("div");
-    label.className = "year-label";
-    label.style.left = x + "px";
-    label.textContent = y;
-    els.ruler.appendChild(label);
-  }
+  const totalWidth = Math.max(xFor(maxYear), furthestNodeX) + RIGHT_PAD;
+  const totalHeight = TOP_PAD + order.length * LANE_HEIGHT + BOTTOM_PAD;
+  const laneY = (laneId) => TOP_PAD + order.indexOf(laneId) * LANE_HEIGHT + LANE_HEIGHT / 2;
 
   // -------- canvas sizing --------
   els.canvas.style.width = totalWidth + "px";
   els.canvas.style.height = totalHeight + "px";
-  els.canvas.dataset.minYear = minYear;
-  els.canvas.dataset.pxPerYear = pxPerYear;
   els.svg.setAttribute("width", totalWidth);
   els.svg.setAttribute("height", totalHeight);
   els.svg.setAttribute("viewBox", `0 0 ${totalWidth} ${totalHeight}`);
+  els.timelineContent.dataset.width = String(totalWidth);
+  els.timelineContent.dataset.height = String(totalHeight);
+  els.timelineContent.style.width = `${totalWidth}px`;
+  els.timelineContent.style.height = `${totalHeight}px`;
+  updateTimelineScale();
 
   // clear previous nodes/tracks/labels (keep svg element itself)
   Array.from(els.canvas.children).forEach((child) => {
@@ -377,17 +524,22 @@ function render() {
 
   const nodePositions = {}; // id -> {x,y,lineColor}
 
+  // Give sizing and ruler changes a frame to paint before creating nodes.
+  await nextPaint();
+  if (generation !== renderGeneration) return;
+
   order.forEach((laneId) => {
     const line = lineById(laneId);
     const movies = byLane[laneId];
     const hidden = state.hiddenLines.has(laneId);
     const y = laneY(laneId);
+    const labelSlots = Array(2).fill(-Infinity);
 
     if (movies.length && !hidden) {
       const track = document.createElement("div");
       track.className = "lane-track";
-      const x1 = xFor(movieYearValue(movies[0], mode));
-      const x2 = xFor(movieYearValue(movies[movies.length - 1], mode));
+      const x1 = nodeX[movies[0].id];
+      const x2 = nodeX[movies[movies.length - 1].id];
       track.style.left = x1 + "px";
       track.style.top = y - 1.5 + "px";
       track.style.width = Math.max(2, x2 - x1) + "px";
@@ -405,8 +557,8 @@ function render() {
       els.canvas.appendChild(label);
     }
 
-    movies.forEach((m, movieIndex) => {
-      const x = xFor(movieYearValue(m, mode));
+    movies.forEach((m) => {
+      const x = nodeX[m.id];
       nodePositions[m.id] = { x, y, color: line.color };
       if (hidden) return;
 
@@ -421,6 +573,7 @@ function render() {
       if (m.status === "upcoming") node.classList.add("is-upcoming");
       if (isCrossover(m)) node.classList.add("is-crossover");
       if (/Avengers/.test(m.title)) node.classList.add("is-event");
+      if (m.type === "series") node.classList.add("is-series");
       if (dimmed) node.classList.add("is-dimmed");
       if (matched) node.classList.add("is-matched");
       node.style.left = x + "px";
@@ -432,7 +585,7 @@ function render() {
       node.dataset.id = m.id;
       node.dataset.line = m.line;
       node.dataset.title = m.title;
-      node.setAttribute("aria-label", `${m.title}, ${m.releaseDate ? m.releaseDate.slice(0, 4) : "TBA"}`);
+      node.setAttribute("aria-label", `${m.title}, ${m.type === "series" ? "television series" : "movie"}, ${m.releaseDate ? m.releaseDate.slice(0, 4) : "TBA"}`);
       node.addEventListener("mouseenter", (e) => showStationPreview(m, e.currentTarget));
       node.addEventListener("mouseleave", hideStationPreview);
       // keyboard users tabbing through nodes get the same preview
@@ -444,11 +597,20 @@ function render() {
 
       const lbl = document.createElement("div");
       lbl.className = "node-label";
-      const labelAbove = movieIndex % 2 === 1;
-      const labelTier = Math.floor(movieIndex / 2) % 2;
-      const labelOffset = r + 10 + labelTier * 39;
+      const maxLabelWidth = milestone ? 175 : 148;
+      const estimatedWidth = Math.min(maxLabelWidth, Math.max(58, m.title.length * 5.8 + 14));
+      const labelLeft = x - estimatedWidth / 2;
+      let labelTier = labelSlots.findIndex((rightEdge) => labelLeft > rightEdge + 12);
+      if (labelTier < 0) {
+        labelTier = labelSlots.indexOf(Math.min(...labelSlots));
+      }
+      labelSlots[labelTier] = x + estimatedWidth / 2;
+
+      const labelAbove = labelTier % 2 === 0;
+      const verticalTier = Math.floor(labelTier / 2);
+      const labelOffset = r + 13 + verticalTier * 44;
       lbl.classList.add(labelAbove ? "node-label--above" : "node-label--below");
-      lbl.classList.add(`node-label--tier-${labelTier}`);
+      lbl.dataset.tier = String(labelTier);
       if (milestone) lbl.classList.add("is-milestone-label");
       if (dimmed) lbl.classList.add("is-dimmed");
       lbl.style.left = x + "px";
@@ -459,11 +621,10 @@ function render() {
     });
   });
 
-  const visibleCount = timelineMovies.filter((movie) => !state.hiddenLines.has(movie.line)).length;
-  els.resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? "movie" : "movies"}`;
-  renderMobileTimeline(timelineMovies);
-
   // -------- merge connectors --------
+  // Connectors are decorative and can wait until the nodes are visible.
+  await nextPaint();
+  if (generation !== renderGeneration) return;
   const svgNS = "http://www.w3.org/2000/svg";
   timelineMovies.forEach((m) => {
     if (!m.joinsFrom || state.hiddenLines.has(m.line)) return;
@@ -488,7 +649,18 @@ function render() {
     const source = nodePositions[tease.from];
     const target = nodePositions[tease.to];
     if (!source || !target) return;
-    drawConnector(svgNS, source, target, "#ffffff", true, tease.label, tease.to);
+    const dashed = tease.dashed !== false;
+    drawConnector(svgNS, source, target, dashed ? "#ffffff" : lineById(from.line).color, dashed, tease.label, tease.to);
+  });
+
+  (state.data.timelineConnections || []).forEach((connection) => {
+    const from = movieById(connection.from);
+    const to = movieById(connection.to);
+    if (!from || !to || state.hiddenLines.has(from.line) || state.hiddenLines.has(to.line)) return;
+    const source = nodePositions[connection.from];
+    const target = nodePositions[connection.to];
+    if (!source || !target) return;
+    drawConnector(svgNS, source, target, lineById(from.line).color, false, connection.label, connection.to);
   });
 
   function drawConnector(ns, a, b, color, dashed, label, targetId) {
@@ -529,10 +701,15 @@ function render() {
   if (state.query) {
     const match = timelineMovies.find(matchesQuery);
     if (match && nodePositions[match.id] && typeof els.scrollArea.scrollTo === "function") {
-      const targetX = nodePositions[match.id].x - els.scrollArea.clientWidth / 2;
+      const targetX = nodePositions[match.id].x * state.zoom - els.scrollArea.clientWidth / 2;
       els.scrollArea.scrollTo({ left: Math.max(0, targetX), behavior: "smooth" });
     }
   }
+  if (mobile && !state.mobileFitApplied) {
+    state.mobileFitApplied = true;
+    requestAnimationFrame(fitTimeline);
+  }
+  els.timelineWrapper?.setAttribute("aria-busy", "false");
 }
 
 // ============================================================
@@ -555,7 +732,13 @@ function showPoster(movie, nodeEl) {
   els.posterPreviewYear.textContent = movie.releaseDate?.slice(0, 4) || "TBA";
   els.posterPreviewRuntime.textContent = movie.runtimeMinutes ? `${movie.runtimeMinutes} min` : "Runtime TBA";
   els.posterPreviewRating.textContent = movie.rating || "Not rated";
-  els.posterPreviewBoxOffice.textContent = formatMoney(movie.worldwideBoxOffice);
+  if (movie.type === "series") {
+    els.posterPreviewMetricLabel.textContent = "Series";
+    els.posterPreviewBoxOffice.textContent = `S${movie.seasonNumber || 1} · ${movie.episodes || "—"} eps`;
+  } else {
+    els.posterPreviewMetricLabel.textContent = "Worldwide";
+    els.posterPreviewBoxOffice.textContent = formatMoney(movie.worldwideBoxOffice);
+  }
   els.posterPreview.style.left = `${rect.left + rect.width / 2}px`;
   els.posterPreview.style.top = `${rect.top - 12}px`;
   els.posterPreview.classList.add("show");
@@ -567,7 +750,7 @@ function hidePoster() {
 
 function showStationPreview(movie, nodeEl) {
   const rect = nodeEl.getBoundingClientRect();
-  els.stationTooltip.innerHTML = `<strong>${movie.title}</strong><span>${movie.releaseDate?.slice(0, 4) || "TBA"} · ${lineById(movie.line).name}</span>`;
+  els.stationTooltip.innerHTML = `<strong>${movie.title}</strong><span>${movie.releaseDate?.slice(0, 4) || "TBA"} · ${movie.type === "series" ? "Series" : "Movie"} · ${lineById(movie.line).name}</span>`;
   els.stationTooltip.style.left = `${rect.left + rect.width / 2}px`;
   els.stationTooltip.style.top = `${rect.bottom + 12}px`;
   els.stationTooltip.classList.add("show");
@@ -577,36 +760,6 @@ function showStationPreview(movie, nodeEl) {
 function hideStationPreview() {
   els.stationTooltip.classList.remove("show");
   hidePoster();
-}
-
-function renderMobileTimeline(movies) {
-  const visible = movies
-    .filter((movie) => !state.hiddenLines.has(movie.line))
-    .sort((a, b) => movieYearValue(a, state.sortMode) - movieYearValue(b, state.sortMode));
-
-  if (!visible.length) {
-    els.mobileTimeline.innerHTML = '<div class="app-state"><strong>No visible movies.</strong><span>Turn on at least one universe.</span></div>';
-    return;
-  }
-
-  let currentYear = null;
-  els.mobileTimeline.innerHTML = visible.map((movie) => {
-    const year = Math.floor(movieYearValue(movie, state.sortMode));
-    const yearHeading = year !== currentYear
-      ? `<h3 class="mobile-year">${year}</h3>`
-      : "";
-    currentYear = year;
-    const line = lineById(movie.line);
-    return `${yearHeading}
-      <button class="mobile-movie" type="button" data-id="${movie.id}" style="--station-color:${line.color}">
-        <span class="mobile-station" aria-hidden="true"></span>
-        <span><strong>${movie.title}</strong><small>${line.name}${movie.status === "upcoming" ? " · Upcoming" : ""}</small></span>
-      </button>`;
-  }).join("");
-
-  els.mobileTimeline.querySelectorAll(".mobile-movie").forEach((button) => {
-    button.addEventListener("click", () => openDetail(button.dataset.id));
-  });
 }
 
 // ------------------------------------------------------------
@@ -620,12 +773,16 @@ function openDetail(id) {
 
   const metaRows = [];
   metaRows.push(["Studio", line.studio]);
-  metaRows.push(["Release", formatDate(m.releaseDate)]);
+  metaRows.push([m.type === "series" ? "Premiered" : "Release", formatDate(m.releaseDate)]);
   if (typeof m.inUniverseYear === "number") {
     metaRows.push(["Story set in", m.inUniverseYear + " (in-universe)"]);
   }
-  metaRows.push(["Director", m.director || "TBA"]);
-  metaRows.push(["Runtime", m.runtimeMinutes ? m.runtimeMinutes + " min" : "—"]);
+  metaRows.push([m.type === "series" ? "Created by" : "Director", m.creator || m.director || "TBA"]);
+  metaRows.push([m.type === "series" ? "Episode runtime" : "Runtime", m.runtimeMinutes ? m.runtimeMinutes + " min" : "—"]);
+  if (m.type === "series") {
+    metaRows.push(["Season", String(m.seasonNumber || 1)]);
+    metaRows.push(["Episodes this season", m.episodes ? String(m.episodes) : "—"]);
+  }
   metaRows.push(["Rating", m.rating || "—"]);
   if (m.saga) metaRows.push(["Saga", m.saga]);
   if (m.phase) metaRows.push(["Phase", m.phase]);
@@ -650,16 +807,18 @@ function openDetail(id) {
       ${line.name}
     </div>
     <h2 class="detail-title" id="detail-heading">${m.title}</h2>
-    <section class="box-office-card" aria-label="Worldwide box office">
-      <span>Worldwide box office</span>
-      <strong>${boxOfficeLabel}</strong>
-      ${billionClub}
-    </section>
+    ${m.type === "series" ? "" : `
+      <section class="box-office-card" aria-label="Worldwide box office">
+        <span>Worldwide box office</span>
+        <strong>${boxOfficeLabel}</strong>
+        ${billionClub}
+      </section>
+    `}
     <dl class="detail-meta">
       ${metaRows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}
     </dl>
     <p class="detail-synopsis">${m.synopsis}</p>
-    <div class="detail-navigation" aria-label="Browse movies">
+    <div class="detail-navigation" aria-label="Browse titles">
       <button type="button" id="detail-previous">← Previous</button>
       <button type="button" id="detail-next">Next →</button>
     </div>

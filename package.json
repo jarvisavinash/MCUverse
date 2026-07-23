@@ -2,11 +2,12 @@
   "name": "marvel-multiverse-timeline",
   "private": true,
   "version": "1.0.0",
-  "description": "Interactive transit-map timeline of MCU, X-Men, and Spider-Man movies.",
+  "description": "Interactive transit-map timeline of Marvel movies and television series.",
   "scripts": {
-    "validate": "node tests/validate-data.js && node --check js/timeline-utils.js && node --check js/app.js && node --check scripts/fetch-posters.js",
+    "validate": "node tests/validate-data.js && node --check js/timeline-utils.js && node --check js/app.js && node --check yggdrasil/app.js && node --check scripts/fetch-posters.js && node --check scripts/fetch-tv-series.js",
     "test": "node --test tests/*.test.js",
     "fetch-box-office": "node scripts/fetch-box-office.js",
+    "fetch-tv-series": "node scripts/fetch-tv-series.js",
     "fetch-posters": "node scripts/fetch-posters.js",
     "fetch-posters:force": "node scripts/fetch-posters.js --force"
   },

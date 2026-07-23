@@ -8,6 +8,10 @@ test("story mode uses an explicit in-universe year", () => {
   assert.ok(movieYearValue(movie, "release") > 2011);
 });
 
+test("story mode preserves fractional season placement", () => {
+  assert.equal(movieYearValue({ releaseDate: "2022-01-01", inUniverseYear: 2014.55 }, "story"), 2014.55);
+});
+
 test("undated movies remain outside the timeline", () => {
   assert.equal(movieYearValue({ releaseDate: null }, "release"), null);
 });

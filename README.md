@@ -1,20 +1,21 @@
 # Marvel Multiverse Timeline
 
-An interactive, roadmap.sh-style timeline of the Marvel movie multiverse — MCU, Fox's X-Men, every Spider-Man continuity (Raimi, Amazing, MCU, animated Spider-Verse), and Sony's Venom-verse — drawn as a **transit map**. Each franchise is a colored line; each movie is a station; and where the universes actually crossed over (Spider-Man: Homecoming, Deadpool & Wolverine), the lines visually merge into the MCU mainline.
+An interactive timeline of Marvel movies and television — including Marvel Television and Disney+ series — drawn as a **transit map**. Each franchise or television family is a colored line, each title is a station, and confirmed multiverse crossovers visually connect their timelines.
 
 No build step, no framework, no backend. It's plain HTML/CSS/JS and one JSON file, so it deploys to GitHub Pages as-is.
 
 ## Features
 
-- **Metro-map timeline** — six franchise "lines," positioned on a shared year axis, horizontally scrollable.
+- **Metro-map timeline** — eight movie and television lines, positioned chronologically and horizontally scrollable.
 - **Merge connectors** — curved lines show exactly where the X-Men universe and Sony's Spider-Man universe fold into the MCU, plus a dashed line for the Venom/No Way Home post-credits tease.
 - **Two timeline modes** — *Release order* (when it came out) vs. *Story chronology* (when it's set — Captain America: The First Avenger jumps to 1942, X-Men: First Class to 1962, etc).
 - **Filters** — toggle any line on/off via the legend chips.
 - **Search** — filters and auto-scrolls to matching titles.
-- **Detail panel** — click any station for director, runtime, rating, synopsis, and (for crossover films) which line merges in.
+- **Detail panel** — click any station for movie or series metadata, including creators, seasons, episodes, runtime, rating, and synopsis.
 - **Quick routes and advanced search** — trace major characters or events and search by title, year, director, saga, phase, universe, or studio.
 - **Shareable views** — chronology, line filters, crossover mode, routes, and search are stored in the URL.
-- **Mobile timeline** — phones receive a vertical, touch-friendly transit view with sticky year markers.
+- **One responsive map** — phones retain the complete desktop transit map with automatic fit, one-finger panning, and two-finger zoom.
+- **Map-style zoom** — pinch on a trackpad or use the fixed zoom controls to inspect, reset, or fit the complete timeline.
 - **Accessible details** — keyboard-friendly routes, focus-managed movie details, and previous/next navigation.
 
 ## File structure
@@ -25,7 +26,7 @@ MCUverse/
 ├── css/style.css        # all styling (dark "transit map" theme)
 ├── js/app.js             # rendering + interaction logic
 ├── js/timeline-utils.js  # reusable chronology and route helpers
-├── data/movies.json     # ⭐ all movie data lives here — this is the file to edit
+├── data/movies.json     # ⭐ all movie and series data lives here
 ├── tests/               # data validation and timeline behavior tests
 └── README.md
 ```
@@ -94,7 +95,7 @@ Field notes:
 | `phase` / `saga` | Optional, mostly used for MCU entries. |
 | `worldwideBoxOffice` | Worldwide theatrical gross in raw USD (for example `584877827`). Use `null` only for upcoming or undated projects. |
 
-Want a new line entirely (say, a future Marvel Netflix-era Daredevil/Defenders continuity)? Add an entry to the `lines` array with an `id`, `name`, `studio`, and `color`, then add movies with that `line` value — the renderer picks it up automatically, no code changes needed.
+Television entries use `"type": "series"` plus `seriesTitle`, `seasonNumber`, `creator`, and `episodes`. Each season is a separate station. Run `npm run fetch-tv-series` to refresh the curated season dataset from TMDB and rebuild its Sacred Timeline connections.
 
 Run `npm test` for behavior checks and `npm run validate` to verify movie data and JavaScript syntax.
 

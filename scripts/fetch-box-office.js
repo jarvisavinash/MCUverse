@@ -61,7 +61,7 @@ async function fetchRevenue(movie) {
   let unavailable = 0;
 
   for (const movie of data.movies) {
-    if (!movie.releaseDate || movie.status === "upcoming") {
+    if (movie.type === "series" || !movie.releaseDate || movie.status === "upcoming") {
       movie.worldwideBoxOffice = null;
       unavailable++;
       continue;
