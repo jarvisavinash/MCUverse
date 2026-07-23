@@ -17,7 +17,7 @@ No build step, no framework, no backend. It's plain HTML/CSS/JS and one JSON fil
 ## File structure
 
 ```
-marvel-timeline/
+MCUverse/
 ├── index.html          # page structure
 ├── css/style.css        # all styling (dark "transit map" theme)
 ├── js/app.js             # rendering + interaction logic
@@ -30,7 +30,7 @@ marvel-timeline/
 Browsers block `fetch()` on files opened directly from disk (`file://`), so serve the folder with any static server:
 
 ```bash
-cd marvel-timeline
+cd MCUverse
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
@@ -45,7 +45,7 @@ npx serve .
 
 1. Create a new GitHub repo and push this folder:
    ```bash
-   cd marvel-timeline
+   cd MCUverse
    git init
    git add .
    git commit -m "Initial commit: Marvel multiverse timeline"
