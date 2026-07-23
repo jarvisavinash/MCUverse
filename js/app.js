@@ -18,7 +18,10 @@ const MILESTONE_R = 10;
 // TMDB Configuration
 // ============================================================
 
-const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+// w185 for the small hover thumbnail (it only ever renders at ~170px wide —
+// no reason to ship a w500 image for that), w500 for the bigger detail-panel image.
+const TMDB_THUMB_BASE = "https://image.tmdb.org/t/p/w185";
+const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 
 const state = {
   data: null,
@@ -283,21 +286,13 @@ function render() {
       node.dataset.id = m.id;
       node.dataset.title = m.title;
       node.setAttribute("aria-label", `${m.title}, ${m.releaseDate ? m.releaseDate.slice(0, 4) : "TBA"}`);
-      node.addEventListener("mouseenter", () => {
-        showPoster(m, x, y);
-      });
+      node.addEventListener("mouseenter", (e) => showPoster(m, e.currentTarget));
+      node.addEventListener("mouseleave", hidePoster);
+      // keyboard users tabbing through nodes get the same preview
+      node.addEventListener("focus", (e) => showPoster(m, e.currentTarget));
+      node.addEventListener("blur", hidePoster);
 
-      node.addEventListener("mouseleave", () => {
-          hidePoster();
-      });
-
-      node.addEventListener("mouseleave", () => {
-          hidePoster();
-      });
-
-      node.addEventListener("click", () => {
-          openDetail(m.id);
-      });
+      node.addEventListener("click", () => openDetail(m.id));
       els.canvas.appendChild(node);
 
       if (milestone) {
@@ -380,28 +375,25 @@ function render() {
 // Poster Preview
 // ============================================================
 
-function showPoster(movie, x, y) {
+function showPoster(movie, nodeEl) {
+  if (!movie || !movie.poster) {
+    hidePoster();
+    return;
+  }
 
-    if (!movie || !movie.poster) {
-        hidePoster();
-        return;
-    }
-
-    els.posterPreviewImg.src = TMDB_IMAGE_BASE + movie.poster;
-
-    els.posterPreviewImg.alt = `${movie.title} Poster`;
-
-    els.posterPreview.style.left = `${x}px`;
-    els.posterPreview.style.top = `${y - 100}px`;
-
-    els.posterPreview.classList.add("show");
-
+  // Position from the node's real on-screen box (#poster-preview is
+  // `position: fixed`, so these are viewport coordinates) — this stays
+  // correct regardless of how far the timeline has been scrolled.
+  const rect = nodeEl.getBoundingClientRect();
+  els.posterPreviewImg.src = TMDB_THUMB_BASE + movie.poster;
+  els.posterPreviewImg.alt = `${movie.title} poster`;
+  els.posterPreview.style.left = `${rect.left + rect.width / 2}px`;
+  els.posterPreview.style.top = `${rect.top - 12}px`;
+  els.posterPreview.classList.add("show");
 }
 
 function hidePoster() {
-
-    els.posterPreview.classList.remove("show");
-
+  els.posterPreview.classList.remove("show");
 }
 
 // ------------------------------------------------------------
@@ -411,6 +403,7 @@ function openDetail(id) {
   const m = movieById(id);
   if (!m) return;
   const line = lineById(m.line);
+  state.lastFocusedEl = document.activeElement;
 
   const metaRows = [];
   metaRows.push(["Studio", line.studio]);
@@ -429,7 +422,12 @@ function openDetail(id) {
     metaRows.push(["Interchange", `${names} merges into the MCU here`]);
   }
 
+  const posterHtml = m.poster
+    ? `<img class="detail-poster" id="detail-poster-img" src="${TMDB_POSTER_BASE}${m.poster}" alt="${m.title} poster">`
+    : posterPlaceholderHtml(m, line);
+
   els.detailContent.innerHTML = `
+    ${posterHtml}
     <div class="detail-line-badge" style="color:${line.color};background:${line.color}1a;border:1px solid ${line.color}55;">
       <span class="dot" style="width:8px;height:8px;border-radius:50%;background:${line.color};display:inline-block;"></span>
       ${line.name}
@@ -441,13 +439,36 @@ function openDetail(id) {
     <p class="detail-synopsis">${m.synopsis}</p>
   `;
 
+  // if the real poster 404s (path stale, image pulled, etc), swap in the
+  // placeholder rather than leaving a broken-image icon
+  const posterImgEl = document.getElementById("detail-poster-img");
+  if (posterImgEl) {
+    posterImgEl.addEventListener(
+      "error",
+      () => {
+        posterImgEl.outerHTML = posterPlaceholderHtml(m, line);
+      },
+      { once: true }
+    );
+  }
+
   els.overlay.classList.add("is-visible");
   els.detailPanel.classList.add("is-open");
   els.detailPanel.setAttribute("aria-hidden", "false");
+  els.detailClose.focus();
+}
+
+function posterPlaceholderHtml(m, line) {
+  return `<div class="detail-poster detail-poster--placeholder" style="background:linear-gradient(160deg, ${line.color}33, ${line.color}0d);">
+    <span style="color:${line.color}">${m.title.charAt(0)}</span>
+  </div>`;
 }
 
 function closeDetail() {
   els.overlay.classList.remove("is-visible");
   els.detailPanel.classList.remove("is-open");
   els.detailPanel.setAttribute("aria-hidden", "true");
+  if (state.lastFocusedEl && document.body.contains(state.lastFocusedEl)) {
+    state.lastFocusedEl.focus();
+  }
 }

@@ -463,6 +463,24 @@ input:focus-visible {
 }
 .detail-close:hover { color: var(--text); }
 
+.detail-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  border: 1px solid var(--border);
+  margin-bottom: 18px;
+  background: var(--bg-panel-2);
+}
+
+.detail-poster--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 64px;
+}
+
 .detail-line-badge {
   display: inline-flex;
   align-items: center;
@@ -570,13 +588,16 @@ input:focus-visible {
    ============================================================ */
 
 .poster-preview {
-  position: absolute;
+  /* fixed, not absolute: JS positions this from getBoundingClientRect(),
+     which is viewport-relative — fixed keeps it correct at any scroll position */
+  position: fixed;
   width: 170px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 
-  transform: translate(-50%, 12px) scale(0.92);
+  /* anchored so its *bottom* edge sits at `top` (just above the node) */
+  transform: translate(-50%, calc(-100% + 10px)) scale(0.92);
 
   transition:
     opacity 0.18s ease,
@@ -589,7 +610,7 @@ input:focus-visible {
 .poster-preview.show {
   opacity: 1;
   visibility: visible;
-  transform: translate(-50%, 0) scale(1);
+  transform: translate(-50%, -100%) scale(1);
 }
 
 .poster-preview img {
