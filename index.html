@@ -51,12 +51,14 @@
           </div>
           <div class="timeline-tools" aria-label="Timeline navigation and filters">
             <div class="filter-actions">
-              <label class="universe-filter">
-                <span>Universe</span>
-                <select id="universe-filter" aria-label="Filter by universe">
-                  <option value="">All universes</option>
-                </select>
-              </label>
+              <div class="universe-picker" id="universe-picker">
+                <button class="universe-picker__trigger" id="universe-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="universe-picker__label">Universe</span>
+                  <span id="universe-picker-value">All universes</span>
+                  <span class="progress-ring progress-ring--small" id="universe-picker-ring" aria-hidden="true"></span>
+                </button>
+                <div class="universe-picker__menu" id="universe-picker-menu" role="listbox" hidden></div>
+              </div>
               <label class="route-filter">
                 <span>Trace</span>
                 <select id="route-filter" aria-label="Trace a character or event series">
@@ -78,6 +80,11 @@
   </header>
 
   <main class="timeline-wrapper">
+    <button class="journey-launch" id="journey-launch" type="button">
+      <span aria-hidden="true">✦</span>
+      My Marvel Journey
+      <strong id="journey-launch-progress">0%</strong>
+    </button>
     <div class="crossover-path-bar" id="crossover-path-bar" hidden role="status" aria-live="polite">
       <span class="crossover-path-bar__pulse" aria-hidden="true"></span>
       <span id="crossover-path-summary"></span>
@@ -139,6 +146,25 @@
   <button class="detail-close" id="detail-close" aria-label="Close">&times;</button>
   <div id="detail-content"></div>
 </aside>
+
+<dialog class="journey-dialog" id="journey-dialog" aria-labelledby="journey-title">
+  <div class="journey-dialog__header">
+    <div>
+      <span class="journey-dialog__eyebrow">Device-local progress</span>
+      <h2 id="journey-title">My Marvel Journey</h2>
+    </div>
+    <button class="journey-dialog__close" id="journey-close" type="button" aria-label="Close journey dashboard">&times;</button>
+  </div>
+  <div id="journey-dashboard"></div>
+  <div class="journey-dialog__actions">
+    <button type="button" id="journey-share">Share progress card</button>
+    <button type="button" id="journey-export">Export backup</button>
+    <button type="button" id="journey-import">Import backup</button>
+    <input id="journey-import-file" type="file" accept="application/json" hidden>
+    <button class="journey-danger" type="button" id="journey-clear">Clear journey</button>
+  </div>
+  <p class="journey-dialog__privacy">Saved only in this browser on this device. Nothing is uploaded.</p>
+</dialog>
 
 <footer class="app-footer">
   <p>Fan-made reference project · Marvel, the MCU, X-Men and Spider-Man are trademarks of Marvel Studios, Disney, 20th Century Studios and Sony Pictures. Not affiliated with or endorsed by any of them.</p>

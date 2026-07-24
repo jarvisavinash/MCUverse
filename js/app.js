@@ -23,6 +23,8 @@ const { yearFraction, movieYearValue, routeMatches, formatMoney } = window.MCUUt
 // no reason to ship a w500 image for that), w500 for the bigger detail-panel image.
 const TMDB_THUMB_BASE = "https://image.tmdb.org/t/p/w185";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+const JOURNEY_STORAGE_KEY = "mcuverse:journey:v1";
+const JOURNEY_STATUSES = new Set(["watched", "watching", "planned"]);
 
 const state = {
   data: null,
@@ -35,6 +37,8 @@ const state = {
   mobileFitApplied: false,
   modeNoteDismissed: false,
   crossoverPath: null,
+  journey: {},
+  selectedUniverse: "",
 };
 
 const els = {};
@@ -74,7 +78,21 @@ async function init() {
   els.crossoverPathSummary = document.getElementById("crossover-path-summary");
   els.crossoverPathClear = document.getElementById("crossover-path-clear");
   els.routeFilter = document.getElementById("route-filter");
-  els.universeFilter = document.getElementById("universe-filter");
+  els.universePicker = document.getElementById("universe-picker");
+  els.universePickerTrigger = document.getElementById("universe-picker-trigger");
+  els.universePickerValue = document.getElementById("universe-picker-value");
+  els.universePickerRing = document.getElementById("universe-picker-ring");
+  els.universePickerMenu = document.getElementById("universe-picker-menu");
+  els.journeyLaunch = document.getElementById("journey-launch");
+  els.journeyLaunchProgress = document.getElementById("journey-launch-progress");
+  els.journeyDialog = document.getElementById("journey-dialog");
+  els.journeyClose = document.getElementById("journey-close");
+  els.journeyDashboard = document.getElementById("journey-dashboard");
+  els.journeyShare = document.getElementById("journey-share");
+  els.journeyExport = document.getElementById("journey-export");
+  els.journeyImport = document.getElementById("journey-import");
+  els.journeyImportFile = document.getElementById("journey-import-file");
+  els.journeyClear = document.getElementById("journey-clear");
   els.zoomIn = document.getElementById("zoom-in");
   els.zoomOut = document.getElementById("zoom-out");
   els.zoomReset = document.getElementById("zoom-reset");
@@ -86,8 +104,10 @@ async function init() {
     state.data = await response.json();
 
     hydrateStateFromUrl();
+    loadJourney();
     els.lastUpdated.textContent = state.data.meta.lastUpdated;
-    buildUniverseFilter();
+    buildUniversePicker();
+    updateJourneySummary();
     bindEvents();
     // Let the browser paint the app shell before building the timeline.
     requestAnimationFrame(render);
@@ -236,20 +256,377 @@ function formatDate(dateStr) {
 }
 
 // ------------------------------------------------------------
-// Universe filter
+// Personal journey + universe filter
 // ------------------------------------------------------------
 
-function buildUniverseFilter() {
-  state.data.lines.forEach((line) => {
-    const count = state.data.movies.filter((m) => m.line === line.id).length;
-    const option = document.createElement("option");
-    option.value = line.id;
-    option.textContent = `${line.name} (${count})`;
-    els.universeFilter.appendChild(option);
+function loadJourney() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(JOURNEY_STORAGE_KEY) || "{}");
+    state.journey = Object.fromEntries(
+      Object.entries(stored).filter(([id, status]) => movieById(id) && JOURNEY_STATUSES.has(status))
+    );
+  } catch {
+    state.journey = {};
+  }
+}
+
+function saveJourney() {
+  try {
+    localStorage.setItem(JOURNEY_STORAGE_KEY, JSON.stringify(state.journey));
+  } catch {
+    console.warn("MCUverse could not save journey progress in this browser.");
+  }
+}
+
+function journeyEligible(movies = state.data.movies) {
+  return movies.filter((movie) => movie.status === "released");
+}
+
+function journeyStats(movies = state.data.movies) {
+  const eligible = journeyEligible(movies);
+  const watched = eligible.filter((movie) => state.journey[movie.id] === "watched").length;
+  const watching = movies.filter((movie) => state.journey[movie.id] === "watching").length;
+  const planned = movies.filter((movie) => state.journey[movie.id] === "planned").length;
+  const percent = eligible.length ? Math.round((watched / eligible.length) * 100) : 0;
+  return { total: eligible.length, watched, watching, planned, percent };
+}
+
+function selectedUniverseId() {
+  const visible = state.data.lines.filter((line) => !state.hiddenLines.has(line.id));
+  return visible.length === 1 ? visible[0].id : "";
+}
+
+function selectUniverse(lineId) {
+  state.selectedUniverse = lineId;
+  state.hiddenLines = lineId
+    ? new Set(state.data.lines.map((line) => line.id).filter((id) => id !== lineId))
+    : new Set();
+  closeUniversePicker();
+  buildUniversePicker();
+  syncUrl();
+  render();
+}
+
+function ringMarkup(percent, small = false) {
+  return `<span class="progress-ring${small ? " progress-ring--small" : ""}" style="--progress:${percent * 3.6}deg" aria-label="${percent}% watched"><span>${small ? "" : `${percent}%`}</span></span>`;
+}
+
+function buildUniversePicker() {
+  const selectedId = selectedUniverseId();
+  state.selectedUniverse = selectedId;
+  const allStats = journeyStats();
+  els.universePickerValue.textContent = selectedId ? lineById(selectedId).name : "All universes";
+  els.universePickerRing.style.setProperty("--progress", `${allStats.percent * 3.6}deg`);
+  els.universePickerRing.setAttribute("aria-label", `${allStats.percent}% watched overall`);
+  els.universePickerMenu.innerHTML = "";
+
+  const choices = [
+    { id: "", name: "All universes", color: "#9b9cae", movies: state.data.movies },
+    ...state.data.lines.map((line) => ({
+      id: line.id,
+      name: line.name,
+      color: line.color,
+      movies: state.data.movies.filter((movie) => movie.line === line.id),
+    })),
+  ];
+
+  choices.forEach((choice) => {
+    const stats = journeyStats(choice.movies);
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "universe-picker__option";
+    option.dataset.value = choice.id;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", String(choice.id === selectedId));
+    option.innerHTML = `
+      ${ringMarkup(stats.percent)}
+      <span class="universe-picker__option-copy">
+        <strong>${choice.name}</strong>
+        <small>${stats.watched} of ${stats.total} watched</small>
+      </span>
+      <i style="background:${choice.color}" aria-hidden="true"></i>
+    `;
+    option.addEventListener("click", () => selectUniverse(choice.id));
+    els.universePickerMenu.appendChild(option);
+  });
+}
+
+function toggleUniversePicker() {
+  const willOpen = els.universePickerMenu.hidden;
+  els.universePickerMenu.hidden = !willOpen;
+  els.universePickerTrigger.setAttribute("aria-expanded", String(willOpen));
+}
+
+function closeUniversePicker() {
+  els.universePickerMenu.hidden = true;
+  els.universePickerTrigger.setAttribute("aria-expanded", "false");
+}
+
+function setJourneyStatus(movieId, status) {
+  if (status && JOURNEY_STATUSES.has(status)) state.journey[movieId] = status;
+  else delete state.journey[movieId];
+  saveJourney();
+  updateJourneySummary();
+  buildUniversePicker();
+  updateJourneyNodeVisuals();
+  updateDetailJourneyControls(movieId);
+  if (els.journeyDialog.open) renderJourneyDashboard();
+}
+
+function updateJourneySummary() {
+  const stats = journeyStats();
+  els.journeyLaunchProgress.textContent = `${stats.percent}%`;
+  els.journeyLaunch.style.setProperty("--journey-progress", `${stats.percent * 3.6}deg`);
+  els.journeyLaunch.setAttribute(
+    "aria-label",
+    `Open My Marvel Journey. ${stats.watched} of ${stats.total} released titles watched.`
+  );
+}
+
+function updateJourneyNodeVisuals() {
+  document.querySelectorAll(".movie-node").forEach((node) => {
+    const status = state.journey[node.dataset.id] || "";
+    node.dataset.journey = status;
+    node.classList.toggle("is-watched", status === "watched");
+    node.classList.toggle("is-watching", status === "watching");
+    node.classList.toggle("is-planned", status === "planned");
+    const movie = movieById(node.dataset.id);
+    if (movie) {
+      node.setAttribute(
+        "aria-label",
+        `${movie.title}, ${movie.type === "series" ? "television series" : "movie"}, ${movie.releaseDate ? movie.releaseDate.slice(0, 4) : "TBA"}${status ? `, marked ${status}` : ""}`
+      );
+    }
+  });
+  document.querySelectorAll(".journey-node-badge").forEach((badge) => {
+    const status = state.journey[badge.dataset.id];
+    badge.hidden = !status;
+    badge.className = `journey-node-badge${status ? ` is-${status}` : ""}`;
+    badge.textContent = status === "watched" ? "✓" : status === "watching" ? "▶" : status === "planned" ? "+" : "";
+  });
+}
+
+function updateDetailJourneyControls(movieId) {
+  document.querySelectorAll(".journey-status-btn").forEach((button) => {
+    const active = state.journey[movieId] === button.dataset.status;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const clearButton = document.getElementById("journey-status-clear");
+  if (clearButton) clearButton.disabled = !state.journey[movieId];
+}
+
+function groupedJourneyStats(keyFn) {
+  const groups = new Map();
+  state.data.movies.forEach((movie) => {
+    const key = keyFn(movie);
+    if (!key) return;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(movie);
+  });
+  return [...groups].map(([name, movies]) => ({ name, ...journeyStats(movies) }));
+}
+
+function renderJourneyDashboard() {
+  const overall = journeyStats();
+  const universeStats = state.data.lines.map((line) => ({
+    name: line.name,
+    color: line.color,
+    ...journeyStats(state.data.movies.filter((movie) => movie.line === line.id)),
+  }));
+  const sagaStats = groupedJourneyStats((movie) => movie.saga || "Other stories")
+    .sort((a, b) => b.total - a.total);
+
+  const progressRows = (items) => items.map((item) => `
+    <div class="journey-progress-row">
+      ${ringMarkup(item.percent)}
+      <div>
+        <strong>${item.name}</strong>
+        <span>${item.watched}/${item.total} watched</span>
+      </div>
+      <div class="journey-progress-track"><i style="width:${item.percent}%;${item.color ? `background:${item.color}` : ""}"></i></div>
+    </div>
+  `).join("");
+
+  els.journeyDashboard.innerHTML = `
+    <section class="journey-overview">
+      ${ringMarkup(overall.percent)}
+      <div><strong>${overall.percent}% complete</strong><span>${overall.watched} of ${overall.total} released titles watched</span></div>
+      <div class="journey-count"><strong>${overall.watching}</strong><span>Watching</span></div>
+      <div class="journey-count"><strong>${overall.planned}</strong><span>Planned</span></div>
+    </section>
+    <div class="journey-dashboard-grid">
+      <section><h3>Universes</h3>${progressRows(universeStats)}</section>
+      <section><h3>Sagas</h3>${progressRows(sagaStats)}</section>
+    </div>
+  `;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportJourney() {
+  const backup = {
+    app: "MCUverse",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    journey: state.journey,
+  };
+  downloadBlob(
+    new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }),
+    "mcuverse-journey.json"
+  );
+}
+
+async function importJourney(event) {
+  const [file] = event.target.files || [];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const incoming = parsed.journey || parsed;
+    state.journey = Object.fromEntries(
+      Object.entries(incoming).filter(([id, status]) => movieById(id) && JOURNEY_STATUSES.has(status))
+    );
+    saveJourney();
+    updateJourneySummary();
+    buildUniversePicker();
+    updateJourneyNodeVisuals();
+    renderJourneyDashboard();
+  } catch {
+    window.alert("That file is not a valid MCUverse journey backup.");
+  }
+}
+
+function roundedRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(x, y, width, height, radius);
+  } else {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+
+function createJourneyCardBlob() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext("2d");
+  const overall = journeyStats();
+  const topUniverses = state.data.lines
+    .map((line) => ({
+      name: line.name,
+      color: line.color,
+      ...journeyStats(state.data.movies.filter((movie) => movie.line === line.id)),
+    }))
+    .sort((a, b) => b.percent - a.percent || b.watched - a.watched)
+    .slice(0, 5);
+
+  const background = ctx.createLinearGradient(0, 0, 1200, 630);
+  background.addColorStop(0, "#090a12");
+  background.addColorStop(.48, "#17101c");
+  background.addColorStop(1, "#0a1020");
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, 1200, 630);
+
+  const glow = ctx.createRadialGradient(910, 70, 0, 910, 70, 470);
+  glow.addColorStop(0, "rgba(224,49,59,.28)");
+  glow.addColorStop(1, "rgba(224,49,59,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 1200, 630);
+
+  ctx.fillStyle = "#e0313b";
+  ctx.fillRect(64, 64, 8, 76);
+  ctx.fillStyle = "#f2f1ec";
+  ctx.font = "700 54px Inter, Arial, sans-serif";
+  ctx.fillText("MY MARVEL JOURNEY", 98, 112);
+  ctx.fillStyle = "#9b9cae";
+  ctx.font = "500 21px Inter, Arial, sans-serif";
+  ctx.fillText("MCUverse · progress stored privately on my device", 100, 147);
+
+  ctx.strokeStyle = "#e0313b";
+  ctx.lineWidth = 22;
+  ctx.beginPath();
+  ctx.arc(250, 345, 122, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * overall.percent / 100);
+  ctx.stroke();
+  ctx.strokeStyle = "#2a2c3c";
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.arc(250, 345, 122, -Math.PI / 2 + Math.PI * 2 * overall.percent / 100, Math.PI * 1.5);
+  ctx.stroke();
+  ctx.fillStyle = "#f2f1ec";
+  ctx.textAlign = "center";
+  ctx.font = "700 66px Inter, Arial, sans-serif";
+  ctx.fillText(`${overall.percent}%`, 250, 365);
+  ctx.fillStyle = "#9b9cae";
+  ctx.font = "500 18px Inter, Arial, sans-serif";
+  ctx.fillText(`${overall.watched} / ${overall.total} WATCHED`, 250, 405);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "rgba(20,21,31,.86)";
+  roundedRect(ctx, 440, 195, 690, 342, 26);
+  ctx.fillStyle = "#f2f1ec";
+  ctx.font = "700 23px Inter, Arial, sans-serif";
+  ctx.fillText("UNIVERSE PROGRESS", 480, 242);
+  topUniverses.forEach((item, index) => {
+    const y = 292 + index * 48;
+    ctx.fillStyle = "#f2f1ec";
+    ctx.font = "600 17px Inter, Arial, sans-serif";
+    ctx.fillText(item.name, 480, y);
+    ctx.fillStyle = "#666980";
+    roundedRect(ctx, 760, y - 15, 290, 10, 5);
+    ctx.fillStyle = item.color;
+    roundedRect(ctx, 760, y - 15, Math.max(4, 290 * item.percent / 100), 10, 5);
+    ctx.fillStyle = "#9b9cae";
+    ctx.font = "600 15px Inter, Arial, sans-serif";
+    ctx.fillText(`${item.percent}%`, 1070, y);
   });
 
-  const visibleLines = state.data.lines.filter((line) => !state.hiddenLines.has(line.id));
-  els.universeFilter.value = visibleLines.length === 1 ? visibleLines[0].id : "";
+  ctx.fillStyle = "#666980";
+  ctx.font = "500 17px Inter, Arial, sans-serif";
+  ctx.fillText(`${overall.watching} watching  ·  ${overall.planned} planned`, 66, 586);
+
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
+async function shareJourneyCard() {
+  const originalText = els.journeyShare.textContent;
+  els.journeyShare.disabled = true;
+  els.journeyShare.textContent = "Creating card…";
+  try {
+    const blob = await createJourneyCardBlob();
+    const file = new File([blob], "my-marvel-journey.png", { type: "image/png" });
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({
+        title: "My Marvel Journey",
+        text: `I have watched ${journeyStats().percent}% of the MCUverse timeline.`,
+        files: [file],
+      });
+    } else {
+      downloadBlob(blob, file.name);
+      els.journeyShare.textContent = "Card downloaded";
+      window.setTimeout(() => { els.journeyShare.textContent = originalText; }, 1600);
+      return;
+    }
+  } catch (error) {
+    if (error?.name !== "AbortError") console.error("Unable to share journey card:", error);
+  } finally {
+    els.journeyShare.disabled = false;
+    if (els.journeyShare.textContent === "Creating card…") els.journeyShare.textContent = originalText;
+  }
 }
 
 // ------------------------------------------------------------
@@ -314,13 +691,30 @@ function bindEvents() {
     syncUrl();
     render();
   });
-  els.universeFilter.addEventListener("change", () => {
-    const selectedLine = els.universeFilter.value;
-    state.hiddenLines = selectedLine
-      ? new Set(state.data.lines.map((line) => line.id).filter((id) => id !== selectedLine))
-      : new Set();
-    syncUrl();
-    render();
+  els.universePickerTrigger.addEventListener("click", toggleUniversePicker);
+  document.addEventListener("click", (event) => {
+    if (!els.universePicker.contains(event.target)) closeUniversePicker();
+  });
+  els.journeyLaunch.addEventListener("click", () => {
+    renderJourneyDashboard();
+    els.journeyDialog.showModal();
+  });
+  els.journeyClose.addEventListener("click", () => els.journeyDialog.close());
+  els.journeyDialog.addEventListener("click", (event) => {
+    if (event.target === els.journeyDialog) els.journeyDialog.close();
+  });
+  els.journeyShare.addEventListener("click", shareJourneyCard);
+  els.journeyExport.addEventListener("click", exportJourney);
+  els.journeyImport.addEventListener("click", () => els.journeyImportFile.click());
+  els.journeyImportFile.addEventListener("change", importJourney);
+  els.journeyClear.addEventListener("click", () => {
+    if (!window.confirm("Clear every Watched, Watching, and Planned status on this device?")) return;
+    state.journey = {};
+    saveJourney();
+    updateJourneySummary();
+    buildUniversePicker();
+    updateJourneyNodeVisuals();
+    renderJourneyDashboard();
   });
 
   els.zoomIn.addEventListener("click", () => setZoom(state.zoom < .2 ? state.zoom * 1.5 : state.zoom + .1));
@@ -455,6 +849,7 @@ function dismissModeNote() {
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     els.modeNote.hidden = true;
+    document.body.classList.add("mode-note-dismissed");
     return;
   }
 
@@ -476,6 +871,7 @@ function dismissModeNote() {
   els.modeNote.classList.add("is-snapping");
   window.setTimeout(() => {
     els.modeNote.hidden = true;
+    document.body.classList.add("mode-note-dismissed");
     els.modeNote.classList.remove("is-snapping");
     els.modeNote.querySelectorAll(".mode-note__particle").forEach((particle) => particle.remove());
   }, 1250);
@@ -687,6 +1083,11 @@ async function render() {
       if (m.type === "series") node.classList.add("is-series");
       if (dimmed) node.classList.add("is-dimmed");
       if (matched) node.classList.add("is-matched");
+      const journeyStatus = state.journey[m.id];
+      if (journeyStatus) {
+        node.classList.add(`is-${journeyStatus}`);
+        node.dataset.journey = journeyStatus;
+      }
       if (activePath) {
         node.classList.toggle("is-path-active", activePath.ids.has(m.id));
         node.classList.toggle("is-path-source", activePath.sourceId === m.id);
@@ -701,7 +1102,10 @@ async function render() {
       node.dataset.id = m.id;
       node.dataset.line = m.line;
       node.dataset.title = m.title;
-      node.setAttribute("aria-label", `${m.title}, ${m.type === "series" ? "television series" : "movie"}, ${m.releaseDate ? m.releaseDate.slice(0, 4) : "TBA"}`);
+      node.setAttribute(
+        "aria-label",
+        `${m.title}, ${m.type === "series" ? "television series" : "movie"}, ${m.releaseDate ? m.releaseDate.slice(0, 4) : "TBA"}${journeyStatus ? `, marked ${journeyStatus}` : ""}`
+      );
       node.addEventListener("mouseenter", (e) => showStationPreview(m, e.currentTarget));
       node.addEventListener("mouseleave", hideStationPreview);
       // keyboard users tabbing through nodes get the same preview
@@ -710,6 +1114,15 @@ async function render() {
 
       node.addEventListener("click", () => activateCrossoverPath(m.id));
       els.canvas.appendChild(node);
+
+      const journeyBadge = document.createElement("span");
+      journeyBadge.className = `journey-node-badge${journeyStatus ? ` is-${journeyStatus}` : ""}`;
+      journeyBadge.dataset.id = m.id;
+      journeyBadge.style.left = `${x + r + 3}px`;
+      journeyBadge.style.top = `${y - r - 9}px`;
+      journeyBadge.textContent = journeyStatus === "watched" ? "✓" : journeyStatus === "watching" ? "▶" : journeyStatus === "planned" ? "+" : "";
+      journeyBadge.hidden = !journeyStatus;
+      els.canvas.appendChild(journeyBadge);
 
       const lbl = document.createElement("div");
       lbl.className = "node-label";
@@ -935,6 +1348,18 @@ function openDetail(id) {
       ${line.name}
     </div>
     <h2 class="detail-title" id="detail-heading">${m.title}</h2>
+    <section class="detail-journey" aria-labelledby="detail-journey-heading">
+      <div>
+        <span>My Marvel Journey</span>
+        <strong id="detail-journey-heading">Set viewing status</strong>
+      </div>
+      <div class="journey-status-controls">
+        <button class="journey-status-btn" type="button" data-status="watched" aria-pressed="false">✓ Watched</button>
+        <button class="journey-status-btn" type="button" data-status="watching" aria-pressed="false">▶ Watching</button>
+        <button class="journey-status-btn" type="button" data-status="planned" aria-pressed="false">＋ Planned</button>
+        <button class="journey-status-clear" id="journey-status-clear" type="button">Clear</button>
+      </div>
+    </section>
     ${m.type === "series" ? "" : `
       <section class="box-office-card" aria-label="Worldwide box office">
         <span>Worldwide box office</span>
@@ -983,6 +1408,14 @@ function openDetail(id) {
     nextButton.title = next.title;
     nextButton.addEventListener("click", () => openDetail(next.id));
   }
+  document.querySelectorAll(".journey-status-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextStatus = state.journey[m.id] === button.dataset.status ? null : button.dataset.status;
+      setJourneyStatus(m.id, nextStatus);
+    });
+  });
+  document.getElementById("journey-status-clear").addEventListener("click", () => setJourneyStatus(m.id, null));
+  updateDetailJourneyControls(m.id);
 
   els.overlay.classList.add("is-visible");
   els.detailPanel.classList.add("is-open");
