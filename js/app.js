@@ -34,6 +34,7 @@ const state = {
   route: "",
   mobileFitApplied: false,
   modeNoteDismissed: false,
+  crossoverPath: null,
 };
 
 const els = {};
@@ -69,6 +70,9 @@ async function init() {
   els.stationTooltip = document.getElementById("station-tooltip");
   els.lastUpdated = document.getElementById("last-updated");
   els.resultCount = document.getElementById("result-count");
+  els.crossoverPathBar = document.getElementById("crossover-path-bar");
+  els.crossoverPathSummary = document.getElementById("crossover-path-summary");
+  els.crossoverPathClear = document.getElementById("crossover-path-clear");
   els.routeFilter = document.getElementById("route-filter");
   els.universeFilter = document.getElementById("universe-filter");
   els.zoomIn = document.getElementById("zoom-in");
@@ -116,6 +120,78 @@ function isCrossover(movie) {
   return (state.data.crossoverTeases || []).some(
     (tease) => tease.from === movie.id || tease.to === movie.id
   );
+}
+
+function crossoverPathFor(sourceId) {
+  const adjacency = new Map();
+  const edgeKeys = new Set();
+  const addEdge = (from, to) => {
+    if (!movieById(from) || !movieById(to)) return;
+    if (!adjacency.has(from)) adjacency.set(from, new Set());
+    if (!adjacency.has(to)) adjacency.set(to, new Set());
+    adjacency.get(from).add(to);
+    adjacency.get(to).add(from);
+    edgeKeys.add(`${from}|${to}`);
+    edgeKeys.add(`${to}|${from}`);
+  };
+
+  (state.data.crossoverTeases || []).forEach(({ from, to }) => addEdge(from, to));
+  (state.data.timelineConnections || []).forEach(({ from, to }) => addEdge(from, to));
+  state.data.movies.forEach((movie) => {
+    (movie.joinsFrom || []).forEach((fromLine) => {
+      state.data.movies
+        .filter((candidate) => candidate.line === fromLine)
+        .forEach((candidate) => addEdge(candidate.id, movie.id));
+    });
+  });
+
+  const ids = new Set([sourceId]);
+  const queue = [sourceId];
+  while (queue.length) {
+    const current = queue.shift();
+    (adjacency.get(current) || []).forEach((connectedId) => {
+      if (ids.has(connectedId)) return;
+      ids.add(connectedId);
+      queue.push(connectedId);
+    });
+  }
+
+  const characterRoutes = ["spider-man", "wolverine", "deadpool", "avengers"];
+  const activeRoutes = characterRoutes.filter((route) =>
+    [...ids].some((id) => routeMatches(movieById(id), route))
+  );
+  state.data.movies.forEach((movie) => {
+    if (activeRoutes.some((route) => routeMatches(movie, route))) ids.add(movie.id);
+  });
+
+  return {
+    sourceId,
+    ids,
+    edgeKeys,
+    lines: new Set([...ids].map((id) => movieById(id)?.line).filter(Boolean)),
+    routes: activeRoutes,
+  };
+}
+
+function activateCrossoverPath(movieId) {
+  const path = crossoverPathFor(movieId);
+  if (path.ids.size < 2) {
+    openDetail(movieId);
+    return;
+  }
+  if (state.crossoverPath?.sourceId === movieId) {
+    openDetail(movieId);
+    return;
+  }
+  state.crossoverPath = { sourceId: movieId };
+  hideStationPreview();
+  render();
+}
+
+function clearCrossoverPath() {
+  if (!state.crossoverPath) return;
+  state.crossoverPath = null;
+  render();
 }
 
 function connectedTimelineLines() {
@@ -208,10 +284,13 @@ function bindEvents() {
   });
 
   els.detailClose.addEventListener("click", closeDetail);
+  els.crossoverPathClear.addEventListener("click", clearCrossoverPath);
   els.modeNoteClose.addEventListener("click", dismissModeNote);
   els.overlay.addEventListener("click", closeDetail);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDetail();
+    if (e.key !== "Escape") return;
+    if (els.detailPanel.classList.contains("is-open")) closeDetail();
+    else clearCrossoverPath();
   });
 
   let resizeDebounce;
@@ -446,6 +525,18 @@ function nextPaint() {
 async function render() {
   const generation = ++renderGeneration;
   const mode = state.sortMode;
+  const activePath = state.crossoverPath
+    ? crossoverPathFor(state.crossoverPath.sourceId)
+    : null;
+  els.canvas.classList.toggle("is-path-mode", !!activePath);
+  els.crossoverPathBar.hidden = !activePath;
+  if (activePath) {
+    const source = movieById(activePath.sourceId);
+    const routeText = activePath.routes.length
+      ? ` · ${activePath.routes.map((route) => route.replace("-", " ")).join(" + ")} route`
+      : "";
+    els.crossoverPathSummary.innerHTML = `<strong>${source.title}</strong> · ${activePath.ids.size} connected titles${routeText} · click again for details`;
+  }
   const mobile = window.innerWidth < 640;
   const order = laneOrder();
   els.timelineWrapper?.setAttribute("aria-busy", "true");
@@ -549,6 +640,11 @@ async function render() {
     if (movies.length && !hidden) {
       const track = document.createElement("div");
       track.className = "lane-track";
+      track.dataset.line = laneId;
+      if (activePath) {
+        track.classList.toggle("is-path-active", activePath.lines.has(laneId));
+        track.classList.toggle("is-path-dimmed", !activePath.lines.has(laneId));
+      }
       const x1 = nodeX[movies[0].id];
       const x2 = nodeX[movies[movies.length - 1].id];
       track.style.left = x1 + "px";
@@ -560,6 +656,10 @@ async function render() {
 
       const label = document.createElement("div");
       label.className = "lane-label";
+      if (activePath) {
+        label.classList.toggle("is-path-active", activePath.lines.has(laneId));
+        label.classList.toggle("is-path-dimmed", !activePath.lines.has(laneId));
+      }
       label.style.left = Math.max(4, x1 - 6) + "px";
       label.style.top = y - LANE_HEIGHT / 2 + 6 + "px";
       label.style.color = line.color;
@@ -587,6 +687,11 @@ async function render() {
       if (m.type === "series") node.classList.add("is-series");
       if (dimmed) node.classList.add("is-dimmed");
       if (matched) node.classList.add("is-matched");
+      if (activePath) {
+        node.classList.toggle("is-path-active", activePath.ids.has(m.id));
+        node.classList.toggle("is-path-source", activePath.sourceId === m.id);
+        node.classList.toggle("is-path-dimmed", !activePath.ids.has(m.id));
+      }
       node.style.left = x + "px";
       node.style.top = y + "px";
       node.style.width = r * 2 + "px";
@@ -603,11 +708,16 @@ async function render() {
       node.addEventListener("focus", (e) => showStationPreview(m, e.currentTarget));
       node.addEventListener("blur", hideStationPreview);
 
-      node.addEventListener("click", () => openDetail(m.id));
+      node.addEventListener("click", () => activateCrossoverPath(m.id));
       els.canvas.appendChild(node);
 
       const lbl = document.createElement("div");
       lbl.className = "node-label";
+      lbl.dataset.id = m.id;
+      if (activePath) {
+        lbl.classList.toggle("is-path-active", activePath.ids.has(m.id));
+        lbl.classList.toggle("is-path-dimmed", !activePath.ids.has(m.id));
+      }
       const maxLabelWidth = milestone ? 175 : 148;
       const estimatedWidth = Math.min(maxLabelWidth, Math.max(58, m.title.length * 5.8 + 14));
       const labelLeft = x - estimatedWidth / 2;
@@ -649,7 +759,7 @@ async function render() {
       const source = nodePositions[sourceMovie.id];
       if (!source) return;
       const sourceLine = lineById(fromLine);
-      drawConnector(svgNS, source, target, source.color, false, `${sourceLine.name} merges into ${lineById(m.line).name}`, m.id);
+      drawConnector(svgNS, source, target, source.color, false, `${sourceLine.name} merges into ${lineById(m.line).name}`, sourceMovie.id, m.id);
     });
   });
 
@@ -661,7 +771,7 @@ async function render() {
     const target = nodePositions[tease.to];
     if (!source || !target) return;
     const dashed = tease.dashed !== false;
-    drawConnector(svgNS, source, target, dashed ? "#ffffff" : lineById(from.line).color, dashed, tease.label, tease.to);
+    drawConnector(svgNS, source, target, dashed ? "#ffffff" : lineById(from.line).color, dashed, tease.label, tease.from, tease.to);
   });
 
   (state.data.timelineConnections || []).forEach((connection) => {
@@ -671,13 +781,20 @@ async function render() {
     const source = nodePositions[connection.from];
     const target = nodePositions[connection.to];
     if (!source || !target) return;
-    drawConnector(svgNS, source, target, lineById(from.line).color, false, connection.label, connection.to);
+    drawConnector(svgNS, source, target, lineById(from.line).color, false, connection.label, connection.from, connection.to);
   });
 
-  function drawConnector(ns, a, b, color, dashed, label, targetId) {
+  function drawConnector(ns, a, b, color, dashed, label, sourceId, targetId) {
     const dx = (b.x - a.x) * 0.5;
     const group = document.createElementNS(ns, "g");
     group.setAttribute("class", "connector-route");
+    group.dataset.from = sourceId;
+    group.dataset.to = targetId;
+    if (activePath) {
+      const connected = activePath.edgeKeys.has(`${sourceId}|${targetId}`);
+      group.classList.toggle("is-path-active", connected);
+      group.classList.toggle("is-path-dimmed", !connected);
+    }
     group.setAttribute("tabindex", "0");
     group.setAttribute("role", "button");
     group.setAttribute("aria-label", `${label}. Open destination movie.`);

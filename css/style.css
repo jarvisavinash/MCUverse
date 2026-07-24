@@ -418,6 +418,72 @@ input:focus-visible {
   min-width: 0;
 }
 
+.crossover-path-bar {
+  position: absolute;
+  z-index: 18;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(680px, calc(100% - 140px));
+  min-height: 34px;
+  padding: 5px 6px 5px 11px;
+  border: 1px solid rgba(118,87,255,.48);
+  border-radius: 999px;
+  background: rgba(14,14,25,.9);
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.38),
+    0 0 24px rgba(118,87,255,.14);
+  color: var(--text-dim);
+  font: 10.5px var(--font-mono);
+  transform: translateX(-50%);
+  backdrop-filter: blur(12px);
+}
+
+.crossover-path-bar[hidden] {
+  display: none;
+}
+
+.crossover-path-bar strong {
+  color: var(--text);
+}
+
+.crossover-path-bar__pulse {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9d88ff;
+  box-shadow: 0 0 12px #7657ff;
+  animation: crossover-bar-pulse 1.5s ease-in-out infinite;
+}
+
+.crossover-path-bar button {
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  color: var(--text);
+  font: 600 9.5px var(--font-body);
+  cursor: pointer;
+}
+
+.crossover-path-bar button:hover,
+.crossover-path-bar button:focus-visible {
+  border-color: #9d88ff;
+  background: rgba(118,87,255,.2);
+}
+
+@keyframes crossover-bar-pulse {
+  50% {
+    transform: scale(1.35);
+    box-shadow: 0 0 20px #9d88ff;
+  }
+}
+
 .scroll-hint {
   position: absolute;
   top: 14px;
@@ -574,6 +640,26 @@ input:focus-visible {
   transition: stroke-width .15s ease, opacity .15s ease;
 }
 
+.connector-route.is-path-dimmed {
+  opacity: .06;
+}
+
+.connector-route.is-path-active .connector-path {
+  stroke-width: 4;
+  stroke-dasharray: 4 10;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+  animation: crossover-energy-flow .65s linear infinite;
+}
+
+.connector-route.is-path-active .connector-label {
+  opacity: .9;
+}
+
+@keyframes crossover-energy-flow {
+  to { stroke-dashoffset: -28; }
+}
+
 .connector-label {
   fill: var(--text);
   paint-order: stroke;
@@ -603,6 +689,34 @@ input:focus-visible {
   border-radius: 3px;
   opacity: 1;
   filter: saturate(1.3) brightness(1.12) drop-shadow(0 0 5px currentColor);
+}
+
+.lane-track,
+.lane-label,
+.connector-route {
+  transition: opacity .3s ease, filter .3s ease;
+}
+
+.lane-track.is-path-dimmed,
+.lane-label.is-path-dimmed {
+  opacity: .08;
+  filter: grayscale(1);
+}
+
+.lane-track.is-path-active {
+  filter:
+    saturate(1.7)
+    brightness(1.35)
+    drop-shadow(0 0 8px currentColor);
+  animation: crossover-track-energy 1.15s ease-in-out infinite alternate;
+}
+
+.lane-label.is-path-active {
+  box-shadow: 0 0 16px currentColor;
+}
+
+@keyframes crossover-track-energy {
+  to { filter: saturate(2) brightness(1.6) drop-shadow(0 0 13px currentColor); }
 }
 
 .lane-label {
@@ -728,6 +842,38 @@ input:focus-visible {
   box-shadow: 0 0 0 5px rgba(255,255,255,0.25);
 }
 
+.movie-node.is-path-dimmed {
+  opacity: .09;
+  filter: grayscale(1) brightness(.55);
+}
+
+.movie-node.is-path-active {
+  z-index: 6;
+  opacity: 1;
+  filter:
+    saturate(1.75)
+    brightness(1.4)
+    drop-shadow(0 0 10px var(--node-color));
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px rgba(255,255,255,.72),
+    0 0 24px var(--node-color);
+}
+
+.movie-node.is-path-source {
+  z-index: 8;
+  animation: crossover-source-pulse 1.05s ease-in-out infinite alternate;
+}
+
+@keyframes crossover-source-pulse {
+  to {
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 8px rgba(255,255,255,.82),
+      0 0 38px 12px var(--node-color);
+  }
+}
+
 .node-label {
   position: absolute;
   z-index: 4;
@@ -755,6 +901,20 @@ input:focus-visible {
   pointer-events: none;
   text-shadow: 0 1px 3px #000, 0 0 7px #000;
   transition: opacity .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.node-label.is-path-dimmed {
+  opacity: .06;
+  filter: grayscale(1);
+}
+
+.node-label.is-path-active {
+  z-index: 7;
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--label-color) 82%, white);
+  box-shadow:
+    0 6px 20px rgba(0,0,0,.7),
+    0 0 18px color-mix(in srgb, var(--label-color) 55%, transparent);
 }
 
 .node-label.is-milestone-label {
@@ -1409,6 +1569,26 @@ body.detail-open {
     right: 64px;
     display: flex;
     font-size: 8px;
+  }
+  .crossover-path-bar {
+    top: 8px;
+    width: calc(100% - 20px);
+    max-width: none;
+    min-height: 30px;
+    gap: 7px;
+    padding: 4px 5px 4px 9px;
+    font-size: 8.5px;
+  }
+  .crossover-path-bar #crossover-path-summary {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .crossover-path-bar button {
+    min-height: 22px;
+    padding-inline: 7px;
+    font-size: 8.5px;
   }
   .timeline-bottom-tools {
     position: fixed;
