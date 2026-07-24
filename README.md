@@ -1,73 +1,178 @@
-# Marvel Multiverse Timeline
+<div align="center">
 
-An interactive timeline of Marvel movies and television — including Marvel Television and Disney+ series — drawn as a **transit map**. Each franchise or television family is a colored line, each title is a station, and confirmed multiverse crossovers visually connect their timelines.
+# ✦ MCUverse
 
-No build step, no framework, no backend. It's plain HTML/CSS/JS and one JSON file, so it deploys to GitHub Pages as-is.
+### The Marvel multiverse, mapped like a cosmic transit system.
 
-## Features
+[![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=111)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![GitHub Pages](https://img.shields.io/badge/Deploys_on-GitHub_Pages-222?logo=github)](https://pages.github.com/)
+[![No Backend](https://img.shields.io/badge/Backend-None-32a852)](#privacy-first)
+[![Tests](https://img.shields.io/badge/Tests-7_passing-67e58b)](#testing)
 
-- **Metro-map timeline** — eight movie and television lines, positioned chronologically and horizontally scrollable.
-- **Merge connectors** — curved lines show exactly where the X-Men universe and Sony's Spider-Man universe fold into the MCU, plus a dashed line for the Venom/No Way Home post-credits tease.
-- **Two timeline modes** — *Release order* (when it came out) vs. *Story chronology* (when it's set — Captain America: The First Avenger jumps to 1942, X-Men: First Class to 1962, etc).
-- **Filters** — toggle any line on/off via the legend chips.
-- **Search** — filters and auto-scrolls to matching titles.
-- **Detail panel** — click any station for movie or series metadata, including creators, seasons, episodes, runtime, rating, and synopsis.
-- **Quick routes and advanced search** — trace major characters or events and search by title, year, director, saga, phase, universe, or studio.
-- **Shareable views** — chronology, line filters, crossover mode, routes, and search are stored in the URL.
-- **One responsive map** — phones retain the complete desktop transit map with automatic fit, one-finger panning, and two-finger zoom.
-- **Map-style zoom** — pinch on a trackpad or use the fixed zoom controls to inspect, reset, or fit the complete timeline.
-- **Accessible details** — keyboard-friendly routes, focus-managed movie details, and previous/next navigation.
+**Every title is a station. Every universe is a line. Every collision becomes an interchange.**
 
-## File structure
+[Explore features](#why-it-feels-different) · [My Marvel Journey](#my-marvel-journey) · [Run locally](#run-locally) · [Deploy](#deploy-to-github-pages)
 
+</div>
+
+<br>
+
+<p align="center">
+  <img src="./Desktop.png" alt="MCUverse desktop timeline showing Marvel universe lines and crossover connections" width="100%">
+</p>
+
+<p align="center">
+  <sub>Story chronology at 55% — eight glowing universe lines crossing one shared timeline.</sub>
+</p>
+
+MCUverse turns Marvel movies, television seasons, alternate realities, and confirmed crossovers into an interactive cosmic metro map.
+
+> Built with plain HTML, CSS, JavaScript, and JSON. No framework. No build pipeline. No account system. No backend.
+
+---
+
+## Why it feels different
+
+Most Marvel timelines are lists. MCUverse is something you explore.
+
+- **Story chronology and release order** — jump between when events happen and when titles premiered.
+- **Eight universe lines** — follow the MCU, X-Men, Sony Spider-Man, Spider-Verse, Marvel Television, Disney+, and more.
+- **Interactive crossover paths** — select crossover titles such as *Spider-Man: No Way Home* or *Deadpool & Wolverine* to illuminate connected movies, shows, character routes, and universe jumps.
+- **Animated connections** — energy travels across active crossover lines while unrelated parts of the map fade into the background.
+- **Trace routes** — isolate Spider-Man, Wolverine, Deadpool, Avengers, Marvel Television, or Marvel on Disney+.
+- **Cinematic title details** — explore posters, story dates, creators, runtimes, ratings, box office, seasons, episodes, and summaries.
+- **Responsive cosmic map** — pan, pinch, zoom, reset, or fit the complete timeline on desktop and mobile.
+- **Shareable filtered views** — search, chronology, routes, and universe filters are represented in the URL.
+
+## One map, every screen
+
+<table>
+  <tr>
+    <td width="48%" valign="top">
+      <h3>Desktop command center</h3>
+      <p>Search, change chronology, filter universes, trace characters, inspect crossover routes, and navigate the complete multiverse from one wide cinematic canvas.</p>
+      <ul>
+        <li>55% default overview</li>
+        <li>Lower-corner map controls</li>
+        <li>Progress-ring universe picker</li>
+        <li>Animated crossover energy</li>
+        <li>Keyboard-friendly interaction</li>
+      </ul>
+    </td>
+    <td width="52%" rowspan="2" align="center" valign="top">
+      <img src="./Mobile.png" alt="MCUverse mobile timeline with compact chronology controls, universe tracks, journey button, and zoom dock" width="360">
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>Mobile multiverse</h3>
+      <p>The complete transit map stays intact on phones—no simplified replacement view. Pan with one finger, pinch to zoom, or use the compact 50% map controls.</p>
+      <p>The responsive header, safe-area-aware bottom dock, and device-local Journey tracker are designed specifically for small screens.</p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <sub>The same connected universe map, optimized independently for desktop and mobile.</sub>
+</p>
+
+## My Marvel Journey
+
+Turn the timeline into a personal watch tracker:
+
+- Mark titles as **Watched**, **Watching**, or **Planned**.
+- See status badges directly on timeline stations.
+- Track completion across every universe and saga.
+- Explore universe progress through animated progress rings.
+- Generate a cinematic PNG progress card.
+- Share through the native device share sheet when supported.
+- Export or import a JSON backup.
+
+```text
+WATCHED  ✓        WATCHING  ▶        PLANNED  +
 ```
-MCUverse/
-├── index.html          # page structure
-├── css/style.css        # all styling (dark "transit map" theme)
-├── js/app.js             # rendering + interaction logic
-├── js/timeline-utils.js  # reusable chronology and route helpers
-├── data/movies.json     # ⭐ all movie and series data lives here
-├── tests/               # data validation and timeline behavior tests
-└── README.md
-```
 
-## Running it locally
+### Privacy first
 
-Browsers block `fetch()` on files opened directly from disk (`file://`), so serve the folder with any static server:
+Journey progress is stored only in the browser using `localStorage`.
+
+- No account
+- No cookies for journey tracking
+- No database
+- No progress uploaded to a server
+- No cross-device synchronization
+
+Clearing browser site data removes the journey, so the dashboard includes backup export and import controls.
+
+## At a glance
+
+| 🎬 Timeline | 📺 Television | 🌌 Universes | 🚀 Deployment |
+|:---:|:---:|:---:|:---:|
+| **80 movies + 56 seasons** | **31 series** | **8 lines** | **GitHub Pages** |
+
+| Runtime | Data source | Personal data | Build step |
+|---|---|---|---|
+| Static browser app | `data/movies.json` | Device-local `localStorage` | None |
+
+## Run locally
+
+Opening `index.html` directly can block JSON loading, so use a local static server:
 
 ```bash
+git clone <your-repository-url>
 cd MCUverse
-python3 -m http.server 8000
-# then open http://localhost:8000
+python3 -m http.server 4173
 ```
 
-or, with Node installed:
+Open [http://localhost:4173](http://localhost:4173).
+
+Node users can alternatively run:
 
 ```bash
 npx serve .
 ```
 
-## Deploying to GitHub Pages
+## Deploy to GitHub Pages
 
-1. Create a new GitHub repo and push this folder:
-   ```bash
-   cd MCUverse
-   git init
-   git add .
-   git commit -m "Initial commit: Marvel multiverse timeline"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
-2. On GitHub, go to **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to `Deploy from a branch`, branch `main`, folder `/ (root)`.
-4. Save. GitHub will give you a URL like `https://<your-username>.github.io/<your-repo>/` within a minute or two.
+MCUverse deploys directly from the repository—there is nothing to compile.
 
-No other configuration is needed — there's no build step to wire up.
+1. Push the project to GitHub.
+2. Open **Settings → Pages**.
+3. Set **Source** to **Deploy from a branch**.
+4. Select `main` and `/ (root)`.
+5. Save and open the generated Pages URL.
 
-## Editing the data
+GitHub Pages provides HTTPS, allowing compatible mobile browsers to use the native Web Share API for journey cards.
 
-Everything renders from `data/movies.json`. To add a movie, add an object to the `movies` array:
+## Project structure
+
+```text
+MCUverse/
+├── index.html              # Application shell and accessible UI
+├── Desktop.png             # Wide project showcase
+├── Mobile.png              # Mobile project showcase
+├── css/
+│   └── style.css           # Cosmic transit-map design system
+├── js/
+│   ├── app.js              # Rendering, interactions, journey tracking
+│   └── timeline-utils.js   # Chronology, routing, and formatting helpers
+├── data/
+│   └── movies.json         # Movies, seasons, universes, and connections
+├── scripts/
+│   ├── fetch-box-office.js
+│   ├── fetch-posters.js
+│   └── fetch-tv-series.js
+├── tests/
+│   ├── timeline.test.js
+│   └── validate-data.js
+└── README.md
+```
+
+## Editing the timeline
+
+All timeline content lives in [`data/movies.json`](data/movies.json).
+
+### Movie example
 
 ```json
 {
@@ -79,30 +184,114 @@ Everything renders from `data/movies.json`. To add a movie, add an object to the
   "runtimeMinutes": 130,
   "rating": "PG-13",
   "status": "released",
-  "synopsis": "One or two sentences."
+  "synopsis": "One or two original summary sentences."
 }
 ```
 
-Field notes:
+### Television season example
 
-| Field | Notes |
+```json
+{
+  "id": "series-example-season-1",
+  "title": "Example — Season 1",
+  "type": "series",
+  "seriesTitle": "Example",
+  "seasonNumber": 1,
+  "line": "disneyPlus",
+  "releaseDate": "2028-01-15",
+  "creator": "Creator Name",
+  "episodes": 8,
+  "status": "released",
+  "synopsis": "An original season summary."
+}
+```
+
+### Important fields
+
+| Field | Purpose |
 |---|---|
-| `line` | Must match one of the `id`s in the top-level `lines` array (`mcu`, `xmen`, `spiderSony`, `spiderVerse`, `sonyVillains`, `classic`). |
-| `releaseDate` | `YYYY-MM-DD`. Set to `null` for shelved/undated projects; undated entries stay out of the timeline. |
-| `status` | `"released"`, `"upcoming"`, or `"shelved"`. Upcoming films render as hollow/dashed stations. |
-| `inUniverseYear` | Optional. Only set this for films whose story is set well before/after their release (period pieces, flashbacks). It drives the "Story chronology" view. |
-| `joinsFrom` | Optional array of line `id`s. Add this to a movie to draw a merge connector from that line's last entry into this one (this is how Homecoming and Deadpool & Wolverine work — copy that pattern for future crossovers). |
-| `phase` / `saga` | Optional, mostly used for MCU entries. |
-| `worldwideBoxOffice` | Worldwide theatrical gross in raw USD (for example `584877827`). Use `null` only for upcoming or undated projects. |
+| `id` | Stable, unique kebab-case identifier used by routes and local journey progress |
+| `line` | Universe ID from the top-level `lines` array |
+| `releaseDate` | ISO date in `YYYY-MM-DD` format |
+| `inUniverseYear` | Optional story-placement year used by Story Chronology |
+| `status` | `released`, `upcoming`, or `shelved` |
+| `type` | Set to `series` for television seasons |
+| `phase` / `saga` | Optional grouping used by search and journey statistics |
+| `joinsFrom` | Universe IDs that merge into this title |
+| `worldwideBoxOffice` | Worldwide theatrical gross in raw USD |
 
-Television entries use `"type": "series"` plus `seriesTitle`, `seasonNumber`, `creator`, and `episodes`. Each season is a separate station. Run `npm run fetch-tv-series` to refresh the curated season dataset from TMDB and rebuild its Sacred Timeline connections.
+Undated titles can use `null` for `releaseDate`; they remain outside the plotted timeline until a date is known.
 
-Run `npm test` for behavior checks and `npm run validate` to verify movie data and JavaScript syntax.
+## Connections
 
-## A note on accuracy
+MCUverse supports three kinds of relationships:
 
-Release dates for anything beyond *Avengers: Doomsday* / *Spider-Man: Brand New Day* (and the shelved-*Blade* status) reflect the most recent public reporting as of **July 22, 2026**, but Marvel's release calendar changes constantly — double-check before treating any upcoming date as final.
+1. **Universe merges** through a title’s `joinsFrom` field.
+2. **Crossover teases** through the top-level `crossoverTeases` array.
+3. **Timeline connections** between television seasons and Sacred Timeline events.
+
+The crossover-path engine combines these relationships with character routes to build the illuminated network shown on selection.
+
+## Data maintenance
+
+Create a local `.env` file when running optional TMDB-powered maintenance scripts:
+
+```env
+TMDB_API_KEY=your_key_here
+```
+
+Then use:
+
+```bash
+npm run fetch-posters
+npm run fetch-box-office
+npm run fetch-tv-series
+```
+
+The deployed application itself does not need this key.
+
+## Testing
+
+Run behavior tests:
+
+```bash
+npm test
+```
+
+Validate the complete dataset and JavaScript syntax:
+
+```bash
+npm run validate
+```
+
+## Browser storage
+
+Journey data uses this local storage key:
+
+```text
+mcuverse:journey:v1
+```
+
+The stored value maps stable title IDs to one of:
+
+```text
+watched | watching | planned
+```
+
+Changing an existing title’s `id` will disconnect its previously stored journey status, so IDs should remain stable.
+
+## Accuracy
+
+Marvel’s release calendar changes frequently. Upcoming dates and project statuses are reference data, not guarantees. Verify future releases against current official announcements before relying on them.
 
 ## Disclaimer
 
-This is an unofficial, fan-made reference project for personal/educational use. Marvel, the MCU, X-Men, and Spider-Man are trademarks of Marvel Studios, The Walt Disney Company, 20th Century Studios, and Sony Pictures. This project is not affiliated with, endorsed by, or sponsored by any of them, and contains no copyrighted images, artwork, or text reproduced from any source — all descriptions are original summaries.
+MCUverse is an unofficial, fan-made reference project for personal and educational use. Marvel, the MCU, X-Men, Spider-Man, Disney, 20th Century Studios, and Sony Pictures are trademarks of their respective owners.
+
+This project is not affiliated with, endorsed by, or sponsored by Marvel Entertainment, Marvel Studios, The Walt Disney Company, 20th Century Studios, or Sony Pictures.
+
+---
+
+<div align="center">
+  <strong>Choose a universe. Follow the line. Watch everything collide.</strong>
+</div>
