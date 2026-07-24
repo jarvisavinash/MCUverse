@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { yearFraction, movieYearValue, routeMatches, formatMoney } = require("../js/timeline-utils");
+const { yearFraction, movieYearValue, routeMatches, formatMoney, INFINITY_STONES } = require("../js/timeline-utils");
+const timelineData = require("../data/movies.json");
 
 test("story mode uses an explicit in-universe year", () => {
   const movie = { releaseDate: "2011-07-22", inUniverseYear: 1942 };
@@ -31,6 +32,15 @@ test("studio routes match their respective television timeline", () => {
   assert.equal(routeMatches({ line: "disneyPlus" }, "marvel-television"), false);
   assert.equal(routeMatches({ line: "disneyPlus" }, "marvel-on-disney-plus"), true);
   assert.equal(routeMatches({ line: "mcu" }, "marvel-on-disney-plus"), false);
+});
+
+test("every Infinity Stone appearance maps to an existing title", () => {
+  const movieIds = new Set(timelineData.movies.map((movie) => movie.id));
+  assert.deepEqual(Object.keys(INFINITY_STONES), ["space", "mind", "reality", "power", "time", "soul"]);
+  Object.values(INFINITY_STONES).forEach((stone) => {
+    assert.ok(stone.movieIds.length >= 2);
+    stone.movieIds.forEach((id) => assert.ok(movieIds.has(id), `${stone.name} references missing title ${id}`));
+  });
 });
 
 test("worldwide box office values use compact dollar formatting", () => {

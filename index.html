@@ -123,6 +123,32 @@
   </header>
 
   <main class="timeline-wrapper">
+    <div class="doomsday-countdown" id="doomsday-countdown">
+      <button class="doomsday-countdown__open" id="doomsday-countdown-open" type="button" aria-label="Open Avengers: Doomsday details">
+        <span class="doomsday-countdown__signal" aria-hidden="true"></span>
+        <span class="doomsday-countdown__title">
+          <small>Doomsday protocol</small>
+          <strong>Avengers: Doomsday</strong>
+        </span>
+        <time class="doomsday-countdown__timer" datetime="2026-12-18">
+          <span><strong id="doomsday-days">000</strong><small>Days</small></span>
+          <i aria-hidden="true">:</i>
+          <span><strong id="doomsday-hours">00</strong><small>Hrs</small></span>
+          <i aria-hidden="true">:</i>
+          <span><strong id="doomsday-minutes">00</strong><small>Min</small></span>
+          <i aria-hidden="true">:</i>
+          <span><strong id="doomsday-seconds">00</strong><small>Sec</small></span>
+        </time>
+        <span class="doomsday-countdown__date">Dec 18 · 2026</span>
+      </button>
+      <button class="doomsday-countdown__close" id="doomsday-countdown-close" type="button" aria-label="Dismiss Avengers: Doomsday countdown">&times;</button>
+    </div>
+    <button class="infinity-launch" id="infinity-launch" type="button" aria-haspopup="dialog" aria-expanded="false">
+      <span class="infinity-launch__stones" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      Infinity Stones
+    </button>
     <button class="journey-launch" id="journey-launch" type="button">
       <span aria-hidden="true">✦</span>
       My Marvel Journey
@@ -132,6 +158,11 @@
       <span class="crossover-path-bar__pulse" aria-hidden="true"></span>
       <span id="crossover-path-summary"></span>
       <button type="button" id="crossover-path-clear">Clear path</button>
+    </div>
+    <div class="stone-path-bar" id="stone-path-bar" hidden role="status" aria-live="polite">
+      <span class="stone-path-bar__gem" id="stone-path-gem" aria-hidden="true"></span>
+      <span id="stone-path-summary"></span>
+      <button type="button" id="stone-path-clear">Clear stone</button>
     </div>
     <div class="scroll-hint" id="scroll-hint">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -162,6 +193,26 @@
     </div>
   </div>
 </div>
+
+<aside class="infinity-panel" id="infinity-panel" role="dialog" aria-modal="false" aria-labelledby="infinity-panel-title" hidden>
+  <div class="infinity-panel__header">
+    <div>
+      <span>Trace the saga</span>
+      <h2 id="infinity-panel-title">Infinity Stones</h2>
+    </div>
+    <button type="button" id="infinity-panel-close" aria-label="Close Infinity Stones panel">&times;</button>
+  </div>
+  <div class="infinity-gauntlet" aria-hidden="true">
+    <span class="gauntlet-gem gauntlet-gem--space"></span>
+    <span class="gauntlet-gem gauntlet-gem--mind"></span>
+    <span class="gauntlet-gem gauntlet-gem--reality"></span>
+    <span class="gauntlet-gem gauntlet-gem--power"></span>
+    <span class="gauntlet-gem gauntlet-gem--time"></span>
+    <span class="gauntlet-gem gauntlet-gem--soul"></span>
+  </div>
+  <div class="infinity-stone-list" id="infinity-stone-list"></div>
+  <p class="infinity-panel__hint">Choose a stone to illuminate every mapped appearance.</p>
+</aside>
 
 <!-- Floating Poster Preview -->
 <div class="poster-preview" id="poster-preview">

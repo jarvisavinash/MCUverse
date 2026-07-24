@@ -7,7 +7,7 @@
 [![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=111)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![GitHub Pages](https://img.shields.io/badge/Deploys_on-GitHub_Pages-222?logo=github)](https://pages.github.com/)
 [![No Backend](https://img.shields.io/badge/Backend-None-32a852)](#privacy-first)
-[![Tests](https://img.shields.io/badge/Tests-7_passing-67e58b)](#testing)
+[![Tests](https://img.shields.io/badge/Tests-8_passing-67e58b)](#testing)
 
 **Every title is a station. Every universe is a line. Every collision becomes an interchange.**
 
@@ -38,6 +38,7 @@ Most Marvel timelines are lists. MCUverse is something you explore.
 - **Story chronology and release order** — jump between when events happen and when titles premiered.
 - **Eight universe lines** — follow the MCU, X-Men, Sony Spider-Man, Spider-Verse, Marvel Television, Disney+, and more.
 - **Interactive crossover paths** — select crossover titles such as *Spider-Man: No Way Home* or *Deadpool & Wolverine* to illuminate connected movies, shows, character routes, and universe jumps.
+- **Infinity Stones mode** — trace the Space, Mind, Reality, Power, Time, and Soul Stones across every mapped movie and event in their saga.
 - **Animated connections** — energy travels across active crossover lines while unrelated parts of the map fade into the background.
 - **Trace routes** — isolate Spider-Man, Wolverine, Deadpool, Avengers, Marvel Television, or Marvel on Disney+.
 - **Cinematic title details** — explore posters, story dates, creators, runtimes, ratings, box office, seasons, episodes, and summaries.

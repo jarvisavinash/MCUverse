@@ -13,7 +13,8 @@ const RIGHT_PAD = 90;
 const NODE_R = 7.25;
 const MILESTONE_R = 11;
 const NODE_GAP = 104;
-const { yearFraction, movieYearValue, routeMatches, formatMoney } = window.MCUUtils;
+const DESKTOP_MIN_WIDTH = 1024;
+const { yearFraction, movieYearValue, routeMatches, formatMoney, INFINITY_STONES } = window.MCUUtils;
 
 // ============================================================
 // TMDB Configuration
@@ -24,12 +25,15 @@ const { yearFraction, movieYearValue, routeMatches, formatMoney } = window.MCUUt
 const TMDB_THUMB_BASE = "https://image.tmdb.org/t/p/w185";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 const JOURNEY_STORAGE_KEY = "mcuverse:journey:v1";
+const DOOMSDAY_DISMISSED_KEY = "mcuverse:doomsday-countdown-dismissed";
+const DOOMSDAY_POSITION_KEY = "mcuverse:doomsday-countdown-position";
 const JOURNEY_STATUSES = new Set(["watched", "watching", "planned"]);
+const DOOMSDAY_RELEASE = new Date("2026-12-18T00:00:00");
 
 const state = {
   data: null,
   sortMode: "story", // "story" | "release"
-  zoom: .55,
+  zoom: window.innerWidth >= DESKTOP_MIN_WIDTH ? .55 : .5,
   hiddenLines: new Set(),
   query: "",
   crossoverOnly: false,
@@ -39,10 +43,14 @@ const state = {
   crossoverPath: null,
   journey: {},
   selectedUniverse: "",
+  infinityStone: null,
 };
 
 const els = {};
 let renderGeneration = 0;
+let doomsdayCountdownTimer = 0;
+let doomsdayDrag = null;
+let suppressDoomsdayClick = false;
 let gestureStartZoom = 1;
 const touchPoints = new Map();
 let touchGesture = null;
@@ -77,6 +85,14 @@ async function init() {
   els.crossoverPathBar = document.getElementById("crossover-path-bar");
   els.crossoverPathSummary = document.getElementById("crossover-path-summary");
   els.crossoverPathClear = document.getElementById("crossover-path-clear");
+  els.infinityLaunch = document.getElementById("infinity-launch");
+  els.infinityPanel = document.getElementById("infinity-panel");
+  els.infinityPanelClose = document.getElementById("infinity-panel-close");
+  els.infinityStoneList = document.getElementById("infinity-stone-list");
+  els.stonePathBar = document.getElementById("stone-path-bar");
+  els.stonePathGem = document.getElementById("stone-path-gem");
+  els.stonePathSummary = document.getElementById("stone-path-summary");
+  els.stonePathClear = document.getElementById("stone-path-clear");
   els.routeFilter = document.getElementById("route-filter");
   els.universePicker = document.getElementById("universe-picker");
   els.universePickerTrigger = document.getElementById("universe-picker-trigger");
@@ -97,6 +113,13 @@ async function init() {
   els.zoomOut = document.getElementById("zoom-out");
   els.zoomReset = document.getElementById("zoom-reset");
   els.zoomFit = document.getElementById("zoom-fit");
+  els.doomsdayCountdown = document.getElementById("doomsday-countdown");
+  els.doomsdayCountdownOpen = document.getElementById("doomsday-countdown-open");
+  els.doomsdayCountdownClose = document.getElementById("doomsday-countdown-close");
+  els.doomsdayDays = document.getElementById("doomsday-days");
+  els.doomsdayHours = document.getElementById("doomsday-hours");
+  els.doomsdayMinutes = document.getElementById("doomsday-minutes");
+  els.doomsdaySeconds = document.getElementById("doomsday-seconds");
 
   try {
     const response = await fetch("data/movies.json");
@@ -107,8 +130,21 @@ async function init() {
     loadJourney();
     els.lastUpdated.textContent = state.data.meta.lastUpdated;
     buildUniversePicker();
+    buildInfinityPanel();
     updateJourneySummary();
     bindEvents();
+    let doomsdayDismissed = false;
+    try {
+      doomsdayDismissed = localStorage.getItem(DOOMSDAY_DISMISSED_KEY) === "true";
+    } catch {
+      // Storage can be unavailable in strict privacy modes.
+    }
+    if (doomsdayDismissed) {
+      els.doomsdayCountdown.hidden = true;
+    } else {
+      restoreDoomsdayPosition();
+      startDoomsdayCountdown();
+    }
     // Let the browser paint the app shell before building the timeline.
     requestAnimationFrame(render);
   } catch (error) {
@@ -119,6 +155,104 @@ async function init() {
         <span>Check your connection, then refresh the page.</span>
       </div>`;
   }
+}
+
+function updateDoomsdayCountdown() {
+  const remaining = Math.max(0, DOOMSDAY_RELEASE.getTime() - Date.now());
+  const totalSeconds = Math.floor(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  els.doomsdayDays.textContent = String(days).padStart(3, "0");
+  els.doomsdayHours.textContent = String(hours).padStart(2, "0");
+  els.doomsdayMinutes.textContent = String(minutes).padStart(2, "0");
+  els.doomsdaySeconds.textContent = String(seconds).padStart(2, "0");
+
+  if (!remaining) {
+    els.doomsdayCountdown.classList.add("is-released");
+    els.doomsdayCountdownOpen.setAttribute("aria-label", "Avengers: Doomsday is now in theaters. Open details.");
+  }
+}
+
+function startDoomsdayCountdown() {
+  updateDoomsdayCountdown();
+  doomsdayCountdownTimer = window.setInterval(updateDoomsdayCountdown, 1000);
+}
+
+function clampDoomsdayPosition(left, top) {
+  const margin = 8;
+  const width = els.doomsdayCountdown.offsetWidth;
+  const height = els.doomsdayCountdown.offsetHeight;
+  return {
+    left: Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - width - margin)),
+    top: Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - height - margin)),
+  };
+}
+
+function placeDoomsdayCountdown(left, top) {
+  const position = clampDoomsdayPosition(left, top);
+  els.doomsdayCountdown.style.right = "auto";
+  els.doomsdayCountdown.style.left = `${position.left}px`;
+  els.doomsdayCountdown.style.top = `${position.top}px`;
+  return position;
+}
+
+function restoreDoomsdayPosition() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DOOMSDAY_POSITION_KEY) || "null");
+    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) {
+      placeDoomsdayCountdown(saved.left, saved.top);
+    }
+  } catch {
+    // Keep the responsive default position if storage is unavailable or invalid.
+  }
+}
+
+function handleDoomsdayDragStart(event) {
+  if (event.button !== 0 || event.target.closest(".doomsday-countdown__close")) return;
+  const rect = els.doomsdayCountdown.getBoundingClientRect();
+  placeDoomsdayCountdown(rect.left, rect.top);
+  els.doomsdayCountdown.classList.add("is-dragging");
+  els.doomsdayCountdown.setPointerCapture(event.pointerId);
+  doomsdayDrag = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    left: rect.left,
+    top: rect.top,
+    moved: false,
+  };
+}
+
+function handleDoomsdayDragMove(event) {
+  if (!doomsdayDrag || event.pointerId !== doomsdayDrag.pointerId) return;
+  const deltaX = event.clientX - doomsdayDrag.startX;
+  const deltaY = event.clientY - doomsdayDrag.startY;
+  if (!doomsdayDrag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+  doomsdayDrag.moved = true;
+  event.preventDefault();
+  placeDoomsdayCountdown(doomsdayDrag.left + deltaX, doomsdayDrag.top + deltaY);
+}
+
+function handleDoomsdayDragEnd(event) {
+  if (!doomsdayDrag || event.pointerId !== doomsdayDrag.pointerId) return;
+  suppressDoomsdayClick = doomsdayDrag.moved;
+  if (els.doomsdayCountdown.hasPointerCapture(event.pointerId)) {
+    els.doomsdayCountdown.releasePointerCapture(event.pointerId);
+  }
+  const rect = els.doomsdayCountdown.getBoundingClientRect();
+  els.doomsdayCountdown.classList.remove("is-dragging");
+  const position = placeDoomsdayCountdown(rect.left, rect.top);
+  if (doomsdayDrag.moved) {
+    try {
+      localStorage.setItem(DOOMSDAY_POSITION_KEY, JSON.stringify(position));
+    } catch {
+      // Dragging still works for the current page when storage is unavailable.
+    }
+  }
+  doomsdayDrag = null;
 }
 
 function lineById(id) {
@@ -203,6 +337,8 @@ function activateCrossoverPath(movieId) {
     openDetail(movieId);
     return;
   }
+  state.infinityStone = null;
+  closeInfinityPanel();
   state.crossoverPath = { sourceId: movieId };
   hideStationPreview();
   render();
@@ -211,6 +347,56 @@ function activateCrossoverPath(movieId) {
 function clearCrossoverPath() {
   if (!state.crossoverPath) return;
   state.crossoverPath = null;
+  render();
+}
+
+function buildInfinityPanel() {
+  els.infinityStoneList.innerHTML = "";
+  Object.entries(INFINITY_STONES).forEach(([stoneId, stone]) => {
+    const mappedCount = stone.movieIds.filter((id) => movieById(id)).length;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "infinity-stone-option";
+    button.dataset.stone = stoneId;
+    button.style.setProperty("--stone-color", stone.color);
+    button.setAttribute("aria-pressed", String(state.infinityStone === stoneId));
+    button.setAttribute("aria-label", `${stone.name}, ${stone.artifact}, ${mappedCount} mapped appearances. ${stone.description}`);
+    button.innerHTML = `
+      <span class="infinity-stone-option__gem" aria-hidden="true"></span>
+      <span><strong>${stone.name}</strong><small>${stone.artifact} · ${mappedCount} appearances</small></span>
+    `;
+    button.addEventListener("click", () => selectInfinityStone(stoneId));
+    els.infinityStoneList.appendChild(button);
+  });
+}
+
+function openInfinityPanel() {
+  els.infinityPanel.hidden = false;
+  els.infinityLaunch.setAttribute("aria-expanded", "true");
+  buildInfinityPanel();
+  requestAnimationFrame(() => els.infinityPanel.classList.add("is-open"));
+}
+
+function closeInfinityPanel() {
+  els.infinityPanel.classList.remove("is-open");
+  els.infinityLaunch.setAttribute("aria-expanded", "false");
+  window.setTimeout(() => {
+    if (!els.infinityPanel.classList.contains("is-open")) els.infinityPanel.hidden = true;
+  }, 260);
+}
+
+function selectInfinityStone(stoneId) {
+  if (!INFINITY_STONES[stoneId]) return;
+  state.crossoverPath = null;
+  state.infinityStone = stoneId;
+  closeInfinityPanel();
+  render();
+}
+
+function clearInfinityStone() {
+  if (!state.infinityStone) return;
+  state.infinityStone = null;
+  buildInfinityPanel();
   render();
 }
 
@@ -634,6 +820,27 @@ async function shareJourneyCard() {
 // ------------------------------------------------------------
 
 function bindEvents() {
+  els.doomsdayCountdown.addEventListener("pointerdown", handleDoomsdayDragStart);
+  els.doomsdayCountdown.addEventListener("pointermove", handleDoomsdayDragMove);
+  els.doomsdayCountdown.addEventListener("pointerup", handleDoomsdayDragEnd);
+  els.doomsdayCountdown.addEventListener("pointercancel", handleDoomsdayDragEnd);
+  els.doomsdayCountdownOpen.addEventListener("click", (event) => {
+    if (suppressDoomsdayClick) {
+      suppressDoomsdayClick = false;
+      event.preventDefault();
+      return;
+    }
+    openDetail("avengers-doomsday");
+  });
+  els.doomsdayCountdownClose.addEventListener("click", () => {
+    els.doomsdayCountdown.hidden = true;
+    window.clearInterval(doomsdayCountdownTimer);
+    try {
+      localStorage.setItem(DOOMSDAY_DISMISSED_KEY, "true");
+    } catch {
+      // The countdown still dismisses for this page when storage is unavailable.
+    }
+  });
   document.querySelectorAll(".sort-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".sort-btn").forEach((b) => {
@@ -662,12 +869,20 @@ function bindEvents() {
 
   els.detailClose.addEventListener("click", closeDetail);
   els.crossoverPathClear.addEventListener("click", clearCrossoverPath);
+  els.infinityLaunch.addEventListener("click", () => {
+    if (els.infinityPanel.hidden) openInfinityPanel();
+    else closeInfinityPanel();
+  });
+  els.infinityPanelClose.addEventListener("click", closeInfinityPanel);
+  els.stonePathClear.addEventListener("click", clearInfinityStone);
   els.modeNoteClose.addEventListener("click", dismissModeNote);
   els.overlay.addEventListener("click", closeDetail);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (els.detailPanel.classList.contains("is-open")) closeDetail();
-    else clearCrossoverPath();
+    else if (!els.infinityPanel.hidden) closeInfinityPanel();
+    else if (state.crossoverPath) clearCrossoverPath();
+    else clearInfinityStone();
   });
 
   let resizeDebounce;
@@ -678,6 +893,12 @@ function bindEvents() {
       const isMobile = window.innerWidth < 640;
       if (isMobile !== wasMobile) state.mobileFitApplied = false;
       wasMobile = isMobile;
+      if (!els.doomsdayCountdown.hidden && els.doomsdayCountdown.style.left) {
+        placeDoomsdayCountdown(
+          Number.parseFloat(els.doomsdayCountdown.style.left),
+          Number.parseFloat(els.doomsdayCountdown.style.top)
+        );
+      }
       render();
     }, 200);
   });
@@ -924,8 +1145,24 @@ async function render() {
   const activePath = state.crossoverPath
     ? crossoverPathFor(state.crossoverPath.sourceId)
     : null;
+  const activeStone = state.infinityStone ? INFINITY_STONES[state.infinityStone] : null;
+  const activeStoneIds = new Set(
+    (activeStone?.movieIds || []).filter((id) => movieById(id))
+  );
+  const activeStoneLines = new Set(
+    [...activeStoneIds].map((id) => movieById(id).line)
+  );
   els.canvas.classList.toggle("is-path-mode", !!activePath);
+  els.canvas.classList.toggle("is-stone-mode", !!activeStone);
   els.crossoverPathBar.hidden = !activePath;
+  els.stonePathBar.hidden = !activeStone;
+  els.infinityLaunch.classList.toggle("is-active", !!activeStone);
+  if (activeStone) {
+    els.stonePathBar.style.setProperty("--stone-color", activeStone.color);
+    els.stonePathGem.style.setProperty("--stone-color", activeStone.color);
+    els.stonePathSummary.innerHTML = `<strong>${activeStone.name}</strong> · ${activeStone.artifact} · ${activeStoneIds.size} mapped appearances`;
+    els.infinityLaunch.style.setProperty("--active-stone", activeStone.color);
+  }
   if (activePath) {
     const source = movieById(activePath.sourceId);
     const routeText = activePath.routes.length
@@ -1041,6 +1278,11 @@ async function render() {
         track.classList.toggle("is-path-active", activePath.lines.has(laneId));
         track.classList.toggle("is-path-dimmed", !activePath.lines.has(laneId));
       }
+      if (activeStone) {
+        track.classList.toggle("is-stone-active", activeStoneLines.has(laneId));
+        track.classList.toggle("is-stone-dimmed", !activeStoneLines.has(laneId));
+        if (activeStoneLines.has(laneId)) track.style.setProperty("--stone-color", activeStone.color);
+      }
       const x1 = nodeX[movies[0].id];
       const x2 = nodeX[movies[movies.length - 1].id];
       track.style.left = x1 + "px";
@@ -1055,6 +1297,11 @@ async function render() {
       if (activePath) {
         label.classList.toggle("is-path-active", activePath.lines.has(laneId));
         label.classList.toggle("is-path-dimmed", !activePath.lines.has(laneId));
+      }
+      if (activeStone) {
+        label.classList.toggle("is-stone-active", activeStoneLines.has(laneId));
+        label.classList.toggle("is-stone-dimmed", !activeStoneLines.has(laneId));
+        if (activeStoneLines.has(laneId)) label.style.setProperty("--stone-color", activeStone.color);
       }
       label.style.left = Math.max(4, x1 - 6) + "px";
       label.style.top = y - LANE_HEIGHT / 2 + 6 + "px";
@@ -1093,6 +1340,11 @@ async function render() {
         node.classList.toggle("is-path-source", activePath.sourceId === m.id);
         node.classList.toggle("is-path-dimmed", !activePath.ids.has(m.id));
       }
+      if (activeStone) {
+        node.classList.toggle("is-stone-active", activeStoneIds.has(m.id));
+        node.classList.toggle("is-stone-dimmed", !activeStoneIds.has(m.id));
+        if (activeStoneIds.has(m.id)) node.style.setProperty("--stone-color", activeStone.color);
+      }
       node.style.left = x + "px";
       node.style.top = y + "px";
       node.style.width = r * 2 + "px";
@@ -1130,6 +1382,11 @@ async function render() {
       if (activePath) {
         lbl.classList.toggle("is-path-active", activePath.ids.has(m.id));
         lbl.classList.toggle("is-path-dimmed", !activePath.ids.has(m.id));
+      }
+      if (activeStone) {
+        lbl.classList.toggle("is-stone-active", activeStoneIds.has(m.id));
+        lbl.classList.toggle("is-stone-dimmed", !activeStoneIds.has(m.id));
+        if (activeStoneIds.has(m.id)) lbl.style.setProperty("--stone-color", activeStone.color);
       }
       const maxLabelWidth = milestone ? 175 : 148;
       const estimatedWidth = Math.min(maxLabelWidth, Math.max(58, m.title.length * 5.8 + 14));
@@ -1207,6 +1464,12 @@ async function render() {
       const connected = activePath.edgeKeys.has(`${sourceId}|${targetId}`);
       group.classList.toggle("is-path-active", connected);
       group.classList.toggle("is-path-dimmed", !connected);
+    }
+    if (activeStone) {
+      const connected = activeStoneIds.has(sourceId) && activeStoneIds.has(targetId);
+      group.classList.toggle("is-stone-active", connected);
+      group.classList.toggle("is-stone-dimmed", !connected);
+      if (connected) group.style.setProperty("--stone-color", activeStone.color);
     }
     group.setAttribute("tabindex", "0");
     group.setAttribute("role", "button");
