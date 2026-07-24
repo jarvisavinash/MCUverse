@@ -52,6 +52,7 @@ let suppressDoomsdayClick = false;
 let gestureStartZoom = 1;
 const touchPoints = new Map();
 let touchGesture = null;
+let suppressTimelineClickUntil = 0;
 
 document.addEventListener("DOMContentLoaded", init);
 
@@ -126,7 +127,7 @@ async function init() {
 
     hydrateStateFromUrl();
     loadJourney();
-    els.lastUpdated.textContent = state.data.meta.lastUpdated;
+    if (els.lastUpdated) els.lastUpdated.textContent = state.data.meta.lastUpdated;
     buildUniversePicker();
     buildInfinityPanel();
     updateJourneySummary();
@@ -936,18 +937,25 @@ function bindEvents() {
   els.zoomReset.addEventListener("click", () => setZoom(1));
   els.zoomFit.addEventListener("click", fitTimeline);
   els.scrollArea.addEventListener("wheel", handleZoomWheel, { passive: false });
-  els.scrollArea.addEventListener("gesturestart", (event) => {
-    event.preventDefault();
-    gestureStartZoom = state.zoom;
-  }, { passive: false });
-  els.scrollArea.addEventListener("gesturechange", (event) => {
-    event.preventDefault();
-    setZoom(gestureStartZoom * event.scale, event.clientX, event.clientY);
-  }, { passive: false });
+  if (!window.PointerEvent) {
+    els.scrollArea.addEventListener("gesturestart", (event) => {
+      event.preventDefault();
+      gestureStartZoom = state.zoom;
+    }, { passive: false });
+    els.scrollArea.addEventListener("gesturechange", (event) => {
+      event.preventDefault();
+      setZoom(gestureStartZoom * event.scale, event.clientX, event.clientY);
+    }, { passive: false });
+  }
   els.scrollArea.addEventListener("pointerdown", handleTouchStart);
   els.scrollArea.addEventListener("pointermove", handleTouchMove, { passive: false });
   els.scrollArea.addEventListener("pointerup", handleTouchEnd);
   els.scrollArea.addEventListener("pointercancel", handleTouchEnd);
+  els.scrollArea.addEventListener("click", (event) => {
+    if (performance.now() >= suppressTimelineClickUntil) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
 }
 
 function clampZoom(value) {
@@ -966,7 +974,7 @@ function updateTimelineScale() {
 }
 
 function setZoom(value, clientX = null, clientY = null) {
-  const nextZoom = clampZoom(Math.round(value * 100) / 100);
+  const nextZoom = clampZoom(Math.round(value * 1000) / 1000);
   if (nextZoom === state.zoom) return;
 
   const rect = els.scrollArea.getBoundingClientRect();
@@ -1006,7 +1014,9 @@ function resetTouchGesture() {
     scrollLeft: els.scrollArea.scrollLeft,
     scrollTop: els.scrollArea.scrollTop,
     distance: touchDistance(),
-    zoom: state.zoom
+    zoom: state.zoom,
+    moved: false,
+    mode: touchPoints.size >= 2 ? "pinch" : "pending"
   };
 }
 
@@ -1014,15 +1024,21 @@ function handleTouchStart(event) {
   if (event.pointerType !== "touch") return;
   touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
   resetTouchGesture();
+  els.scrollArea.classList.add("is-touching");
 }
 
 function handleTouchMove(event) {
   if (event.pointerType !== "touch" || !touchPoints.has(event.pointerId)) return;
   touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (!touchGesture) resetTouchGesture();
-  event.preventDefault();
 
   if (touchPoints.size >= 2) {
+    event.preventDefault();
+    if (!els.scrollArea.hasPointerCapture(event.pointerId)) {
+      els.scrollArea.setPointerCapture(event.pointerId);
+    }
+    touchGesture.moved = true;
+    touchGesture.mode = "pinch";
     const center = touchCenter();
     const ratio = touchGesture.distance ? touchDistance() / touchGesture.distance : 1;
     setZoom(touchGesture.zoom * ratio, center.x, center.y);
@@ -1030,15 +1046,33 @@ function handleTouchMove(event) {
   }
 
   const point = touchCenter();
-  els.scrollArea.scrollLeft = touchGesture.scrollLeft - (point.x - touchGesture.x);
-  els.scrollArea.scrollTop = touchGesture.scrollTop - (point.y - touchGesture.y);
+  const deltaX = point.x - touchGesture.x;
+  const deltaY = point.y - touchGesture.y;
+  if (touchGesture.mode === "pending" && Math.hypot(deltaX, deltaY) < 7) return;
+  event.preventDefault();
+  if (!els.scrollArea.hasPointerCapture(event.pointerId)) {
+    els.scrollArea.setPointerCapture(event.pointerId);
+  }
+  touchGesture.mode = "pan";
+  touchGesture.moved = true;
+  els.scrollArea.scrollLeft = touchGesture.scrollLeft - deltaX;
+  els.scrollArea.scrollTop = touchGesture.scrollTop - deltaY;
 }
 
 function handleTouchEnd(event) {
   if (event.pointerType !== "touch") return;
+  const moved = touchGesture?.moved;
+  if (els.scrollArea.hasPointerCapture(event.pointerId)) {
+    els.scrollArea.releasePointerCapture(event.pointerId);
+  }
   touchPoints.delete(event.pointerId);
-  if (touchPoints.size) resetTouchGesture();
-  else touchGesture = null;
+  if (moved) suppressTimelineClickUntil = performance.now() + 350;
+  if (touchPoints.size) {
+    resetTouchGesture();
+  } else {
+    touchGesture = null;
+    els.scrollArea.classList.remove("is-touching");
+  }
 }
 
 function fitTimeline() {
