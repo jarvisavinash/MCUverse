@@ -25,8 +25,6 @@ const { yearFraction, movieYearValue, routeMatches, formatMoney, INFINITY_STONES
 const TMDB_THUMB_BASE = "https://image.tmdb.org/t/p/w185";
 const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 const JOURNEY_STORAGE_KEY = "mcuverse:journey:v1";
-const DOOMSDAY_DISMISSED_KEY = "mcuverse:doomsday-countdown-dismissed";
-const DOOMSDAY_POSITION_KEY = "mcuverse:doomsday-countdown-position";
 const JOURNEY_STATUSES = new Set(["watched", "watching", "planned"]);
 const DOOMSDAY_RELEASE = new Date("2026-12-18T00:00:00");
 
@@ -133,18 +131,10 @@ async function init() {
     buildInfinityPanel();
     updateJourneySummary();
     bindEvents();
-    let doomsdayDismissed = false;
-    try {
-      doomsdayDismissed = localStorage.getItem(DOOMSDAY_DISMISSED_KEY) === "true";
-    } catch {
-      // Storage can be unavailable in strict privacy modes.
-    }
-    if (doomsdayDismissed) {
-      els.doomsdayCountdown.hidden = true;
-    } else {
-      restoreDoomsdayPosition();
-      startDoomsdayCountdown();
-    }
+    // The countdown intentionally returns on every page visit. Dismissal and
+    // drag position last only until the page is reloaded.
+    resetDoomsdayPositionForViewport();
+    startDoomsdayCountdown();
     // Let the browser paint the app shell before building the timeline.
     requestAnimationFrame(render);
   } catch (error) {
@@ -199,19 +189,21 @@ function placeDoomsdayCountdown(left, top) {
   return position;
 }
 
-function restoreDoomsdayPosition() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(DOOMSDAY_POSITION_KEY) || "null");
-    if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) {
-      placeDoomsdayCountdown(saved.left, saved.top);
-    }
-  } catch {
-    // Keep the responsive default position if storage is unavailable or invalid.
+function resetDoomsdayPositionForViewport() {
+  if (window.innerWidth < 640) {
+    els.doomsdayCountdown.style.removeProperty("left");
+    els.doomsdayCountdown.style.removeProperty("right");
+    els.doomsdayCountdown.style.removeProperty("top");
   }
 }
 
 function handleDoomsdayDragStart(event) {
-  if (event.button !== 0 || event.target.closest(".doomsday-countdown__close")) return;
+  if (
+    window.innerWidth < 640 ||
+    event.pointerType === "touch" ||
+    event.button !== 0 ||
+    event.target.closest(".doomsday-countdown__close")
+  ) return;
   const rect = els.doomsdayCountdown.getBoundingClientRect();
   placeDoomsdayCountdown(rect.left, rect.top);
   els.doomsdayCountdown.classList.add("is-dragging");
@@ -244,14 +236,7 @@ function handleDoomsdayDragEnd(event) {
   }
   const rect = els.doomsdayCountdown.getBoundingClientRect();
   els.doomsdayCountdown.classList.remove("is-dragging");
-  const position = placeDoomsdayCountdown(rect.left, rect.top);
-  if (doomsdayDrag.moved) {
-    try {
-      localStorage.setItem(DOOMSDAY_POSITION_KEY, JSON.stringify(position));
-    } catch {
-      // Dragging still works for the current page when storage is unavailable.
-    }
-  }
+  placeDoomsdayCountdown(rect.left, rect.top);
   doomsdayDrag = null;
 }
 
@@ -371,16 +356,24 @@ function buildInfinityPanel() {
 }
 
 function openInfinityPanel() {
+  window.clearTimeout(closeInfinityPanel.timer);
   els.infinityPanel.hidden = false;
   els.infinityLaunch.setAttribute("aria-expanded", "true");
   buildInfinityPanel();
-  requestAnimationFrame(() => els.infinityPanel.classList.add("is-open"));
+  // Force the hidden state to commit before adding the transition class. Some
+  // mobile production browsers otherwise combine both states into one paint.
+  void els.infinityPanel.offsetWidth;
+  requestAnimationFrame(() => {
+    els.infinityPanel.classList.add("is-open");
+    els.infinityPanel.querySelector(".infinity-stone-option")?.focus({ preventScroll: true });
+  });
 }
 
 function closeInfinityPanel() {
   els.infinityPanel.classList.remove("is-open");
   els.infinityLaunch.setAttribute("aria-expanded", "false");
-  window.setTimeout(() => {
+  window.clearTimeout(closeInfinityPanel.timer);
+  closeInfinityPanel.timer = window.setTimeout(() => {
     if (!els.infinityPanel.classList.contains("is-open")) els.infinityPanel.hidden = true;
   }, 260);
 }
@@ -835,11 +828,6 @@ function bindEvents() {
   els.doomsdayCountdownClose.addEventListener("click", () => {
     els.doomsdayCountdown.hidden = true;
     window.clearInterval(doomsdayCountdownTimer);
-    try {
-      localStorage.setItem(DOOMSDAY_DISMISSED_KEY, "true");
-    } catch {
-      // The countdown still dismisses for this page when storage is unavailable.
-    }
   });
   document.querySelectorAll(".sort-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -893,7 +881,9 @@ function bindEvents() {
       const isMobile = window.innerWidth < 640;
       if (isMobile !== wasMobile) state.mobileFitApplied = false;
       wasMobile = isMobile;
-      if (!els.doomsdayCountdown.hidden && els.doomsdayCountdown.style.left) {
+      if (isMobile) {
+        resetDoomsdayPositionForViewport();
+      } else if (!els.doomsdayCountdown.hidden && els.doomsdayCountdown.style.left) {
         placeDoomsdayCountdown(
           Number.parseFloat(els.doomsdayCountdown.style.left),
           Number.parseFloat(els.doomsdayCountdown.style.top)
@@ -904,7 +894,10 @@ function bindEvents() {
   });
   window.addEventListener("orientationchange", () => {
     state.mobileFitApplied = false;
-    window.setTimeout(render, 180);
+    window.setTimeout(() => {
+      resetDoomsdayPositionForViewport();
+      render();
+    }, 180);
   });
 
   els.routeFilter.addEventListener("change", () => {

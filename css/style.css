@@ -607,14 +607,20 @@ input:focus-visible {
   height: 5px;
   border-radius: 50%;
   box-shadow: 0 0 5px currentColor;
+  animation: infinity-launch-live 1.8s ease-in-out infinite alternate;
 }
 
 .infinity-launch__stones i:nth-child(1) { color: #2e86ff; background: currentColor; }
-.infinity-launch__stones i:nth-child(2) { color: #ffd84a; background: currentColor; }
-.infinity-launch__stones i:nth-child(3) { color: #e0313b; background: currentColor; }
-.infinity-launch__stones i:nth-child(4) { color: #9b5cff; background: currentColor; }
-.infinity-launch__stones i:nth-child(5) { color: #24d66f; background: currentColor; }
-.infinity-launch__stones i:nth-child(6) { color: #ff9f32; background: currentColor; }
+.infinity-launch__stones i:nth-child(2) { color: #ffd84a; background: currentColor; animation-delay: -.3s; }
+.infinity-launch__stones i:nth-child(3) { color: #e0313b; background: currentColor; animation-delay: -.6s; }
+.infinity-launch__stones i:nth-child(4) { color: #9b5cff; background: currentColor; animation-delay: -.9s; }
+.infinity-launch__stones i:nth-child(5) { color: #24d66f; background: currentColor; animation-delay: -1.2s; }
+.infinity-launch__stones i:nth-child(6) { color: #ff9f32; background: currentColor; animation-delay: -1.5s; }
+
+@keyframes infinity-launch-live {
+  from { opacity: .62; box-shadow: 0 0 3px currentColor; }
+  to { opacity: 1; box-shadow: 0 0 9px 2px currentColor; }
+}
 
 .journey-launch > span {
   color: #f1c75b;
@@ -1903,13 +1909,14 @@ body.detail-open {
   border: 3px solid rgba(255,255,255,.8);
   border-radius: 50%;
   box-shadow: 0 0 13px currentColor;
+  animation: infinity-gauntlet-live 1.65s ease-in-out infinite alternate;
 }
 
 .gauntlet-gem--space { top: 19px; left: 19px; color: #2e86ff; background: currentColor; }
-.gauntlet-gem--mind { top: 13px; left: 52px; color: #ffd84a; background: currentColor; }
-.gauntlet-gem--reality { top: 19px; right: 19px; color: #e0313b; background: currentColor; }
-.gauntlet-gem--power { top: 52px; left: 18px; color: #9b5cff; background: currentColor; }
-.gauntlet-gem--time { top: 52px; right: 18px; color: #24d66f; background: currentColor; }
+.gauntlet-gem--mind { top: 13px; left: 52px; color: #ffd84a; background: currentColor; animation-delay: -.27s; }
+.gauntlet-gem--reality { top: 19px; right: 19px; color: #e0313b; background: currentColor; animation-delay: -.54s; }
+.gauntlet-gem--power { top: 52px; left: 18px; color: #9b5cff; background: currentColor; animation-delay: -.81s; }
+.gauntlet-gem--time { top: 52px; right: 18px; color: #24d66f; background: currentColor; animation-delay: -1.08s; }
 .gauntlet-gem--soul {
   top: 60px;
   left: 50%;
@@ -1918,6 +1925,20 @@ body.detail-open {
   color: #ff9f32;
   background: currentColor;
   transform: translateX(-50%);
+  animation-delay: -1.35s;
+}
+
+@keyframes infinity-gauntlet-live {
+  from {
+    opacity: .72;
+    filter: brightness(.85);
+    box-shadow: 0 0 8px currentColor;
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1.45);
+    box-shadow: 0 0 19px 4px currentColor;
+  }
 }
 
 .infinity-stone-list {
@@ -1958,6 +1979,14 @@ body.detail-open {
   background: var(--stone-color);
   box-shadow: 0 0 12px var(--stone-color);
   transform: rotate(45deg);
+  animation: infinity-option-live 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes infinity-option-live {
+  to {
+    filter: brightness(1.45);
+    box-shadow: 0 0 19px 3px var(--stone-color);
+  }
 }
 
 .infinity-stone-option > span:last-child {
@@ -2430,17 +2459,22 @@ body.detail-open {
 
 @media (max-width: 639px) {
   .doomsday-countdown {
-    top: 102px;
+    top: max(76px, calc(env(safe-area-inset-top) + 68px));
     right: max(8px, env(safe-area-inset-right));
-    left: auto;
-    max-width: calc(100vw - 16px);
+    left: max(8px, env(safe-area-inset-left));
+    width: auto;
+    max-width: none;
     border-radius: 11px;
+    animation: none;
+    cursor: default;
+    touch-action: manipulation;
   }
   .doomsday-countdown__open {
-    grid-template-columns: auto minmax(0, auto) auto;
-    gap: 7px;
-    min-height: 42px;
-    padding: 5px 34px 5px 7px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 8px;
+    width: 100%;
+    min-height: 70px;
+    padding: 8px 44px 8px 10px;
   }
   .doomsday-countdown__signal {
     width: 7px;
@@ -2452,26 +2486,37 @@ body.detail-open {
     letter-spacing: .75px;
   }
   .doomsday-countdown__title strong {
-    font-size: 16px;
+    font-size: 18px;
   }
   .doomsday-countdown__timer {
-    gap: 3px;
-    padding-left: 7px;
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: clamp(4px, 2.4vw, 10px);
+    padding: 7px 0 0;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-left: 0;
   }
   .doomsday-countdown__timer > span {
-    min-width: 20px;
+    min-width: clamp(30px, 13vw, 48px);
   }
   .doomsday-countdown__timer strong {
-    font-size: 10px;
+    font-size: 12px;
   }
   .doomsday-countdown__timer small {
-    font-size: 5px;
+    font-size: 5.5px;
   }
   .doomsday-countdown__timer i {
     font-size: 8px;
   }
   .doomsday-countdown__date {
     display: none;
+  }
+  .doomsday-countdown__close {
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 21px;
   }
   .app-header {
     position: relative;
