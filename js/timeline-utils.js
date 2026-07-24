@@ -23,6 +23,12 @@
 
   function routeMatches(movie, route) {
     if (!route) return true;
+    const timelineLines = {
+      "marvel-television": "marvelTv",
+      "marvel-on-disney-plus": "disneyPlus",
+    };
+    if (timelineLines[route]) return movie.line === timelineLines[route];
+
     const text = `${movie.id} ${movie.title} ${movie.synopsis || ""}`.toLowerCase();
     const terms = {
       "spider-man": ["spider-man", "spider man", "peter parker", "miles morales"],

@@ -37,38 +37,42 @@
       </div>
 
       <div class="header-controls">
-        <nav class="primary-nav" aria-label="Primary navigation">
-          <a class="primary-nav-link primary-nav-link--yggdrasil" href="yggdrasil/">Yggdrasil</a>
-        </nav>
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 11.5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <input type="text" id="search-input" placeholder="Title, year, director…" autocomplete="off" aria-label="Search movies, years, directors, sagas, and phases">
-        </div>
+        <div class="timeline-control-stack">
+          <div class="timeline-control-row">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M11.5 11.5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <input type="text" id="search-input" placeholder="Title, year, director…" autocomplete="off" aria-label="Search movies, years, directors, sagas, and phases">
+            </div>
 
-        <div class="sort-toggle" role="tablist" aria-label="Timeline mode">
-          <button class="sort-btn is-active" data-sort="story" role="tab" aria-selected="true">Story chronology</button>
-          <button class="sort-btn" data-sort="release" role="tab" aria-selected="false">Release order</button>
+            <div class="sort-toggle" role="tablist" aria-label="Timeline mode">
+              <button class="sort-btn is-active" data-sort="story" role="tab" aria-selected="true">Story chronology</button>
+              <button class="sort-btn" data-sort="release" role="tab" aria-selected="false">Release order</button>
+            </div>
+          </div>
+          <div class="timeline-tools" aria-label="Timeline navigation and filters">
+            <div class="filter-actions">
+              <label class="universe-filter">
+                <span>Universe</span>
+                <select id="universe-filter" aria-label="Filter by universe">
+                  <option value="">All universes</option>
+                </select>
+              </label>
+              <label class="route-filter">
+                <span>Trace</span>
+                <select id="route-filter" aria-label="Trace a character or event series">
+                  <option value="">All Movies &amp; Shows</option>
+                  <option value="marvel-television">Marvel Television</option>
+                  <option value="marvel-on-disney-plus">Marvel on Disney+</option>
+                  <option value="spider-man">Spider-Man</option>
+                  <option value="wolverine">Wolverine</option>
+                  <option value="deadpool">Deadpool</option>
+                  <option value="avengers">Avengers</option>
+                </select>
+              </label>
+              <output id="result-count" aria-live="polite"></output>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <div class="legend" id="legend" aria-label="Filter by universe"></div>
-    <div class="timeline-tools" aria-label="Timeline navigation and filters">
-      <div class="filter-actions">
-        <label class="route-filter">
-          <span>Trace</span>
-          <select id="route-filter" aria-label="Trace a character or event series">
-            <option value="">All movies</option>
-            <option value="spider-man">Spider-Man</option>
-            <option value="wolverine">Wolverine</option>
-            <option value="deadpool">Deadpool</option>
-            <option value="avengers">Avengers</option>
-          </select>
-        </label>
-        <button class="tool-btn" id="crossover-filter" type="button" aria-pressed="false">Crossovers only</button>
-        <button class="tool-btn" id="show-all-lines" type="button">Select all</button>
-        <button class="tool-btn" id="hide-all-lines" type="button">Clear all</button>
-        <output id="result-count" aria-live="polite"></output>
       </div>
     </div>
   </header>
@@ -88,17 +92,19 @@
         </div>
       </div>
     </div>
+  </main>
+
+  <div class="timeline-bottom-tools">
+    <div class="mode-note" id="mode-note">
+      <div class="mode-note__copy"><strong>Story chronology</strong> reorders films by when their plot is set, not when they released — that's why Captain America: The First Avenger (1942) and X-Men: First Class (1962) jump to the far left. Films without a known in-story date fall back to their release year.</div>
+      <button class="mode-note__close" id="mode-note-close" type="button" aria-label="Dismiss story chronology notice">×</button>
+    </div>
     <div class="zoom-controls" aria-label="Timeline zoom controls">
       <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
       <button type="button" id="zoom-reset" aria-label="Reset timeline zoom">100%</button>
       <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
       <button type="button" id="zoom-fit" aria-label="Fit the complete timeline on screen">Fit</button>
     </div>
-
-  </main>
-
-  <div class="mode-note" id="mode-note">
-    <strong>Story chronology</strong> reorders films by when their plot is set, not when they released — that's why Captain America: The First Avenger (1942) and X-Men: First Class (1962) jump to the far left. Films without a known in-story date fall back to their release year.
   </div>
 </div>
 

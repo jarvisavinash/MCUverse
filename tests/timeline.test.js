@@ -26,6 +26,13 @@ test("character routes match titles and synopsis aliases", () => {
   assert.equal(routeMatches({ id: "spider-verse", title: "Into the Spider-Verse", synopsis: "Miles Morales begins his journey." }, "spider-man"), true);
 });
 
+test("studio routes match their respective television timeline", () => {
+  assert.equal(routeMatches({ line: "marvelTv" }, "marvel-television"), true);
+  assert.equal(routeMatches({ line: "disneyPlus" }, "marvel-television"), false);
+  assert.equal(routeMatches({ line: "disneyPlus" }, "marvel-on-disney-plus"), true);
+  assert.equal(routeMatches({ line: "mcu" }, "marvel-on-disney-plus"), false);
+});
+
 test("worldwide box office values use compact dollar formatting", () => {
   assert.equal(formatMoney(2_799_439_100), "$2.8B");
   assert.equal(formatMoney(584_877_827), "$585M");

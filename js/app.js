@@ -27,12 +27,13 @@ const TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500";
 const state = {
   data: null,
   sortMode: "story", // "story" | "release"
-  zoom: 1,
+  zoom: .55,
   hiddenLines: new Set(),
   query: "",
   crossoverOnly: false,
   route: "",
   mobileFitApplied: false,
+  modeNoteDismissed: false,
 };
 
 const els = {};
@@ -50,9 +51,9 @@ async function init() {
   els.timelineContent = document.getElementById("timeline-content");
   els.canvas = document.getElementById("canvas");
   els.svg = document.getElementById("connectors");
-  els.legend = document.getElementById("legend");
   els.searchInput = document.getElementById("search-input");
   els.modeNote = document.getElementById("mode-note");
+  els.modeNoteClose = document.getElementById("mode-note-close");
   els.overlay = document.getElementById("overlay");
   els.detailPanel = document.getElementById("detail-panel");
   els.detailContent = document.getElementById("detail-content");
@@ -68,8 +69,8 @@ async function init() {
   els.stationTooltip = document.getElementById("station-tooltip");
   els.lastUpdated = document.getElementById("last-updated");
   els.resultCount = document.getElementById("result-count");
-  els.crossoverFilter = document.getElementById("crossover-filter");
   els.routeFilter = document.getElementById("route-filter");
+  els.universeFilter = document.getElementById("universe-filter");
   els.zoomIn = document.getElementById("zoom-in");
   els.zoomOut = document.getElementById("zoom-out");
   els.zoomReset = document.getElementById("zoom-reset");
@@ -82,7 +83,7 @@ async function init() {
 
     hydrateStateFromUrl();
     els.lastUpdated.textContent = state.data.meta.lastUpdated;
-    buildLegend();
+    buildUniverseFilter();
     bindEvents();
     // Let the browser paint the app shell before building the timeline.
     requestAnimationFrame(render);
@@ -159,35 +160,20 @@ function formatDate(dateStr) {
 }
 
 // ------------------------------------------------------------
-// Legend
+// Universe filter
 // ------------------------------------------------------------
 
-function buildLegend() {
-  els.legend.innerHTML = "";
+function buildUniverseFilter() {
   state.data.lines.forEach((line) => {
     const count = state.data.movies.filter((m) => m.line === line.id).length;
-    const chip = document.createElement("button");
-    chip.className = "legend-chip";
-    chip.dataset.line = line.id;
-    const enabled = !state.hiddenLines.has(line.id);
-    chip.classList.toggle("is-off", !enabled);
-    chip.setAttribute("aria-pressed", String(enabled));
-    chip.innerHTML = `<span class="dot" style="background:${line.color}"></span>${line.name} <span class="count">${count}</span>`;
-    chip.addEventListener("click", () => {
-      if (state.hiddenLines.has(line.id)) {
-        state.hiddenLines.delete(line.id);
-        chip.classList.remove("is-off");
-        chip.setAttribute("aria-pressed", "true");
-      } else {
-        state.hiddenLines.add(line.id);
-        chip.classList.add("is-off");
-        chip.setAttribute("aria-pressed", "false");
-      }
-      syncUrl();
-      render();
-    });
-    els.legend.appendChild(chip);
+    const option = document.createElement("option");
+    option.value = line.id;
+    option.textContent = `${line.name} (${count})`;
+    els.universeFilter.appendChild(option);
   });
+
+  const visibleLines = state.data.lines.filter((line) => !state.hiddenLines.has(line.id));
+  els.universeFilter.value = visibleLines.length === 1 ? visibleLines[0].id : "";
 }
 
 // ------------------------------------------------------------
@@ -204,7 +190,7 @@ function bindEvents() {
       btn.classList.add("is-active");
       btn.setAttribute("aria-selected", "true");
       state.sortMode = btn.dataset.sort;
-      els.modeNote.hidden = state.sortMode !== "story";
+      els.modeNote.hidden = state.sortMode !== "story" || state.modeNoteDismissed;
       syncUrl();
       render();
     });
@@ -222,6 +208,7 @@ function bindEvents() {
   });
 
   els.detailClose.addEventListener("click", closeDetail);
+  els.modeNoteClose.addEventListener("click", dismissModeNote);
   els.overlay.addEventListener("click", closeDetail);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeDetail();
@@ -243,17 +230,16 @@ function bindEvents() {
     window.setTimeout(render, 180);
   });
 
-  els.crossoverFilter.addEventListener("click", () => {
-    state.crossoverOnly = !state.crossoverOnly;
-    els.crossoverFilter.setAttribute("aria-pressed", String(state.crossoverOnly));
-    els.crossoverFilter.classList.toggle("is-active", state.crossoverOnly);
+  els.routeFilter.addEventListener("change", () => {
+    state.route = els.routeFilter.value;
     syncUrl();
     render();
   });
-  document.getElementById("show-all-lines").addEventListener("click", () => setAllLines(true));
-  document.getElementById("hide-all-lines").addEventListener("click", () => setAllLines(false));
-  els.routeFilter.addEventListener("change", () => {
-    state.route = els.routeFilter.value;
+  els.universeFilter.addEventListener("change", () => {
+    const selectedLine = els.universeFilter.value;
+    state.hiddenLines = selectedLine
+      ? new Set(state.data.lines.map((line) => line.id).filter((id) => id !== selectedLine))
+      : new Set();
     syncUrl();
     render();
   });
@@ -369,6 +355,12 @@ function handleTouchEnd(event) {
 }
 
 function fitTimeline() {
+  if (window.matchMedia("(max-width: 639px)").matches) {
+    setZoom(.5);
+    els.scrollArea.scrollTo({ left: 0, top: 0, behavior: "smooth" });
+    return;
+  }
+
   const width = Number(els.timelineContent.dataset.width) || 1;
   const height = Number(els.timelineContent.dataset.height) || 1;
   const availableWidth = Math.max(1, els.scrollArea.clientWidth - 32);
@@ -378,15 +370,36 @@ function fitTimeline() {
   els.scrollArea.scrollTo({ left: 0, behavior: "smooth" });
 }
 
-function setAllLines(visible) {
-  state.hiddenLines = visible ? new Set() : new Set(state.data.lines.map((line) => line.id));
-  document.querySelectorAll(".legend-chip").forEach((chip) => {
-    const enabled = !state.hiddenLines.has(chip.dataset.line);
-    chip.classList.toggle("is-off", !enabled);
-    chip.setAttribute("aria-pressed", String(enabled));
-  });
-  syncUrl();
-  render();
+function dismissModeNote() {
+  if (state.modeNoteDismissed || els.modeNote.classList.contains("is-snapping")) return;
+  state.modeNoteDismissed = true;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    els.modeNote.hidden = true;
+    return;
+  }
+
+  const colors = ["#f5f5f7", "#a7a7b7", "#e0313b", "#f0b429"];
+  const particleCount = window.innerWidth < 640 ? 32 : 48;
+  for (let index = 0; index < particleCount; index += 1) {
+    const particle = document.createElement("i");
+    particle.className = "mode-note__particle";
+    particle.style.setProperty("--particle-x", `${18 + Math.random() * 78}%`);
+    particle.style.setProperty("--particle-y", `${8 + Math.random() * 84}%`);
+    particle.style.setProperty("--particle-dx", `${30 + Math.random() * 110}px`);
+    particle.style.setProperty("--particle-dy", `${-55 + Math.random() * 110}px`);
+    particle.style.setProperty("--particle-delay", `${Math.random() * 280}ms`);
+    particle.style.setProperty("--particle-size", `${2 + Math.random() * 5}px`);
+    particle.style.setProperty("--particle-color", colors[index % colors.length]);
+    els.modeNote.appendChild(particle);
+  }
+
+  els.modeNote.classList.add("is-snapping");
+  window.setTimeout(() => {
+    els.modeNote.hidden = true;
+    els.modeNote.classList.remove("is-snapping");
+    els.modeNote.querySelectorAll(".mode-note__particle").forEach((particle) => particle.remove());
+  }, 1250);
 }
 
 function hydrateStateFromUrl() {
@@ -401,15 +414,13 @@ function hydrateStateFromUrl() {
     state.hiddenLines = new Set(state.data.lines.map((line) => line.id).filter((id) => !visible.has(id)));
   }
   els.searchInput.value = state.query;
-  els.crossoverFilter.setAttribute("aria-pressed", String(state.crossoverOnly));
-  els.crossoverFilter.classList.toggle("is-active", state.crossoverOnly);
   els.routeFilter.value = state.route;
   document.querySelectorAll(".sort-btn").forEach((button) => {
     const active = button.dataset.sort === state.sortMode;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-selected", String(active));
   });
-  els.modeNote.hidden = state.sortMode !== "story";
+  els.modeNote.hidden = state.sortMode !== "story" || state.modeNoteDismissed;
 }
 
 function syncUrl() {
