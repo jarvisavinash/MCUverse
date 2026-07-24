@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title description">
+  <title id="title">MCUverse multiverse interchange</title>
+  <desc id="description">Glowing colored universe routes cross through a central diamond-shaped portal.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b0e19"/>
+      <stop offset=".5" stop-color="#090a12"/>
+      <stop offset="1" stop-color="#091525"/>
+    </linearGradient>
+    <filter id="red-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="108" fill="url(#background)"/>
+  <rect x="12" y="12" width="488" height="488" rx="96" fill="none" stroke="#343646" stroke-width="12"/>
+
+  <g fill="none" stroke-linecap="round" filter="url(#soft-glow)">
+    <path d="M72 256H440" stroke="#e0313b" stroke-width="34"/>
+    <path d="M104 104C170 170 206 211 256 256S348 346 408 408" stroke="#7657ff" stroke-width="24"/>
+    <path d="M104 408C174 340 211 302 256 256S344 169 408 104" stroke="#2e86de" stroke-width="24"/>
+    <path d="M65 181C155 181 189 211 256 256S359 331 447 331" stroke="#00b8a9" stroke-width="16"/>
+  </g>
+
+  <g fill="#f7f3f0" filter="url(#soft-glow)">
+    <circle cx="72" cy="256" r="17" stroke="#e0313b" stroke-width="11"/>
+    <circle cx="440" cy="256" r="17" stroke="#e0313b" stroke-width="11"/>
+    <circle cx="104" cy="104" r="15" stroke="#7657ff" stroke-width="10"/>
+    <circle cx="408" cy="408" r="15" stroke="#7657ff" stroke-width="10"/>
+    <circle cx="104" cy="408" r="15" stroke="#2e86de" stroke-width="10"/>
+    <circle cx="408" cy="104" r="15" stroke="#2e86de" stroke-width="10"/>
+    <circle cx="65" cy="181" r="12" stroke="#00b8a9" stroke-width="8"/>
+    <circle cx="447" cy="331" r="12" stroke="#00b8a9" stroke-width="8"/>
+  </g>
+
+  <g transform="translate(256 256) rotate(45)" filter="url(#red-glow)">
+    <rect x="-58" y="-58" width="116" height="116" rx="20" fill="#0a0b12" stroke="#ff5964" stroke-width="21"/>
+    <rect x="-23" y="-23" width="46" height="46" rx="8" fill="#f7f3f0" stroke="#e0313b" stroke-width="9"/>
+  </g>
+</svg>
